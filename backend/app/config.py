@@ -49,7 +49,7 @@ def load_api_key() -> str:
         data = json.loads(KEY_FILE.read_text())
     except FileNotFoundError as exc:
         raise RuntimeError(f"API key file not found at {KEY_FILE}") from exc
-    key = data.get("claude-key")
+    key = str(data.get("claude-key") or "").strip()
     if not key:
         raise RuntimeError(f'API key file {KEY_FILE} has no "claude-key" entry')
     return key

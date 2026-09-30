@@ -11,7 +11,9 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import Any, Protocol
 
-from anthropic import AsyncAnthropic
+import functools
+
+from anthropic import AsyncAnthropic, AuthenticationError
 
 from . import config
 from .prompts import ACTION_TOOL_NAME, NEGOTIATION_ACTION_TOOL
@@ -62,10 +64,25 @@ def _check_refusal(message: Any, what: str) -> None:
         raise LLMRefusalError(f"The {what} declined to respond ({explanation}).")
 
 
+def _friendly_auth_errors(fn: Any) -> Any:
+    @functools.wraps(fn)
+    async def wrapper(*args: Any, **kwargs: Any) -> Any:
+        try:
+            return await fn(*args, **kwargs)
+        except AuthenticationError as exc:
+            raise RuntimeError(
+                f"The Claude API rejected the key in {config.KEY_FILE.name} (401). "
+                "Check the key, then start a new run; no restart is needed."
+            ) from exc
+
+    return wrapper
+
+
 class AnthropicLLM:
     def __init__(self, client: AsyncAnthropic) -> None:
         self._client = client
 
+    @_friendly_auth_errors
     async def negotiator_turn(self, system: str, messages: list[dict[str, Any]], on_text: TextCallback) -> TurnResult:
         async with self._client.messages.stream(
             model=config.NEGOTIATOR_MODEL,
@@ -103,6 +120,7 @@ class AnthropicLLM:
         )
         return TurnResult(text=text, action=action, usage=usage)
 
+    @_friendly_auth_errors
     async def debrief(self, system: str, messages: list[dict[str, Any]]) -> tuple[NegotiatorDebrief, CallUsage]:
         response = await self._client.messages.parse(
             model=config.NEGOTIATOR_MODEL,
@@ -118,6 +136,7 @@ class AnthropicLLM:
             raise RuntimeError(f"Debrief could not be parsed (stop_reason={response.stop_reason})")
         return response.parsed_output, _usage(response.model, response.usage)
 
+    @_friendly_auth_errors
     async def observe(self, system: str, user_message: str) -> tuple[ObserverAnalysis, CallUsage]:
         async with self._client.beta.messages.stream(
             model=config.OBSERVER_MODEL,

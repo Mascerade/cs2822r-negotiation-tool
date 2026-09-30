@@ -298,20 +298,14 @@ class RunRegistry:
     """In-memory map of live runs, backed by the JSON store for finished ones."""
 
     def __init__(self, llm_factory: Any, store: RunStore) -> None:
+        # Called once per run, so a corrected API key takes effect without a restart.
         self._llm_factory = llm_factory
-        self._llm: LLM | None = None
         self.store = store
         self.live: dict[str, RunController] = {}
 
-    @property
-    def llm(self) -> LLM:
-        if self._llm is None:
-            self._llm = self._llm_factory()
-        return self._llm
-
     def create(self, setup: RunSetup) -> RunController:
         run = Run(id=uuid.uuid4().hex[:12], setup=setup)
-        controller = RunController(run, self.llm, self.store)
+        controller = RunController(run, self._llm_factory(), self.store)
         self.live[run.id] = controller
         self.store.save(run)
         controller.start()
