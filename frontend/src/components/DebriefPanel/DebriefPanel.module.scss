@@ -1,0 +1,109 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.debrief {
+  --side: #{$side-a};
+  --side-tint: #{$side-a-tint};
+  --side-deep: #{$side-a-deep};
+
+  border: 1px solid $rule;
+  border-top: 4px solid var(--side);
+  border-radius: $radius-md;
+  background: $paper-raised;
+
+  &--b {
+    --side: #{$side-b};
+    --side-tint: #{$side-b-tint};
+    --side-deep: #{$side-b-deep};
+  }
+
+  &__summary {
+    padding: $space-3 $space-4;
+    font: 600 #{$text-md}/1.3 $font-ui;
+    color: var(--side-deep);
+    cursor: pointer;
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: $space-4;
+    padding: 0 $space-4 $space-4;
+  }
+
+  &__block {
+    display: flex;
+    flex-direction: column;
+    gap: $space-1;
+  }
+
+  &__heading {
+    margin: 0;
+    font: 600 #{$text-sm}/1.3 $font-ui;
+    color: $ink-soft;
+  }
+
+  &__text {
+    font: 400 #{$text-sm}/1.6 $font-read;
+  }
+
+  &__none {
+    @include hint;
+  }
+
+  &__list {
+    margin: 0;
+    padding-left: $space-5;
+    font: 400 #{$text-sm}/1.6 $font-read;
+  }
+
+  &__red-lines {
+    display: flex;
+    flex-direction: column;
+    gap: $space-3;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__red-line {
+    display: flex;
+    flex-direction: column;
+    gap: $space-1;
+    padding: $space-2 $space-3;
+    border-radius: $radius-sm;
+    background: var(--side-tint);
+  }
+
+  &__red-line-text {
+    font: 600 #{$text-sm}/1.4 $font-ui;
+  }
+
+  &__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-1;
+  }
+
+  &__tag {
+    padding: 1px $space-2;
+    border-radius: $radius-pill;
+    background: $paper-raised;
+    font: 500 #{$text-xs}/1.5 $font-ui;
+    color: $ink-soft;
+
+    &--inferred {
+      background: $observer-tint;
+      color: $observer;
+    }
+
+    &--broken {
+      background: $danger-tint;
+      color: $danger;
+    }
+  }
+}

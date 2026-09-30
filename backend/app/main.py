@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 
@@ -18,7 +19,18 @@ from .storage import RunStore
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 
 
-def create_app(llm_factory: Callable[[], LLM] = default_llm, store: RunStore | None = None) -> FastAPI:
+def _llm_factory_from_env() -> Callable[[], LLM]:
+    if os.environ.get("NEGOTIAITOR_DEMO") == "1":
+        from .demo_llm import DemoLLM
+
+        logging.getLogger(__name__).warning("Demo mode: using canned responses, not the Claude API")
+        return DemoLLM
+    return default_llm
+
+
+def create_app(llm_factory: Callable[[], LLM] | None = None, store: RunStore | None = None) -> FastAPI:
+    llm_factory = llm_factory or _llm_factory_from_env()
+
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.registry = RunRegistry(llm_factory, store or RunStore(config.DATA_DIR))

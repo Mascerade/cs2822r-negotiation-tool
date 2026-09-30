@@ -1,0 +1,91 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+$sidebar-width: 17rem;
+
+.app-shell {
+  min-height: 100vh;
+
+  @media (min-width: $bp-md) {
+    display: grid;
+    grid-template-columns: $sidebar-width minmax(0, 1fr);
+  }
+
+  &__sidebar {
+    position: relative;
+    z-index: 10;
+    background: $ink;
+    color: $paper;
+
+    @media (min-width: $bp-md) {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+  }
+
+  &__brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: $space-3 $space-4;
+
+    @media (min-width: $bp-md) {
+      padding: $space-5 $space-4 $space-2;
+    }
+  }
+
+  &__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-2;
+    font: 700 #{$text-lg}/1 $font-ui;
+    letter-spacing: -0.01em;
+    color: $paper;
+    text-decoration: none;
+
+    &:focus-visible {
+      @include focus-ring;
+      outline-color: $paper;
+    }
+  }
+
+  &__mark {
+    width: 26px;
+    height: 26px;
+    color: $paper;
+  }
+
+  &__toggle {
+    @include button-base;
+    padding: $space-1 $space-3;
+    border-color: rgba($paper, 0.3);
+    background: transparent;
+    color: $paper;
+
+    @media (min-width: $bp-md) {
+      display: none;
+    }
+  }
+
+  &__history {
+    display: none;
+    max-height: calc(100vh - 3.5rem);
+    overflow-y: auto;
+
+    .app-shell__sidebar--open & {
+      display: block;
+    }
+
+    @media (min-width: $bp-md) {
+      display: block;
+      max-height: none;
+      overflow: visible;
+    }
+  }
+
+  &__main {
+    min-width: 0;
+  }
+}

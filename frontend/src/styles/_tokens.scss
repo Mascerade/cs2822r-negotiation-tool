@@ -1,0 +1,59 @@
+// Design tokens. Import with `@use '../styles/tokens' as *;`
+
+// Palette
+$paper: #f4f6f3;
+$paper-raised: #ffffff;
+$paper-sunk: #e8ece8;
+$ink: #1e2b31;
+$ink-soft: #4a5a61;
+$ink-faint: #7d8b90;
+$rule: #d3dad6;
+$rule-strong: #a9b5b0;
+
+$side-a: #2f6690;
+$side-a-tint: #e3edf5;
+$side-a-deep: #1f4a6b;
+$side-b: #b07d2b;
+$side-b-tint: #f5ecdc;
+$side-b-deep: #7c5719;
+$observer: #5e4b8b;
+$observer-tint: #eeeaf6;
+$star: #c99a2e;
+
+$success: #2e7d57;
+$danger: #a8392f;
+$danger-tint: #f7e5e2;
+
+// Type
+$font-ui: 'Public Sans', system-ui, sans-serif;
+$font-read: 'Spectral', Georgia, serif;
+
+// Scale (1.2 minor third from 16px)
+$text-xs: 0.75rem;
+$text-sm: 0.875rem;
+$text-md: 1rem;
+$text-lg: 1.2rem;
+$text-xl: 1.44rem;
+$text-2xl: 1.728rem;
+$text-3xl: 2.488rem;
+
+// Spacing
+$space-1: 0.25rem;
+$space-2: 0.5rem;
+$space-3: 0.75rem;
+$space-4: 1rem;
+$space-5: 1.5rem;
+$space-6: 2rem;
+$space-7: 3rem;
+$space-8: 4rem;
+
+// Shape
+$radius-sm: 4px;
+$radius-md: 8px;
+$radius-lg: 14px;
+$radius-pill: 999px;
+
+$shadow-lift: 0 1px 2px rgba(30, 43, 49, 0.08), 0 4px 14px rgba(30, 43, 49, 0.06);
+
+$bp-md: 760px;
+$bp-lg: 1100px;

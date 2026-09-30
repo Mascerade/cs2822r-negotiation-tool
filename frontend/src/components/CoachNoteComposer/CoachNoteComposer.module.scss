@@ -1,0 +1,105 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.coach-note {
+  position: sticky;
+  bottom: $space-4;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $space-3;
+  max-width: 44rem;
+  margin: 0 auto $space-5;
+  padding: $space-4 $space-5;
+  border: 1px dashed $ink-soft;
+  border-radius: $radius-lg;
+  background: $paper-raised;
+  box-shadow: $shadow-lift, 0 10px 30px rgba($ink, 0.1);
+
+  &__intro {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__title {
+    font: 700 #{$text-md}/1.2 $font-ui;
+  }
+
+  &__hint {
+    @include hint;
+    color: $ink-soft;
+  }
+
+  &__targets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-2;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  &__legend {
+    float: left;
+    margin-right: $space-2;
+    font: 500 #{$text-sm}/2 $font-ui;
+    color: $ink-soft;
+  }
+
+  &__target {
+    padding: $space-1 $space-3;
+    border: 1px solid $rule-strong;
+    border-radius: $radius-pill;
+    font: 500 #{$text-sm}/1.4 $font-ui;
+    cursor: pointer;
+
+    &:has(:focus-visible) {
+      @include focus-ring;
+    }
+
+    &--selected.coach-note__target--a {
+      border-color: $side-a;
+      background: $side-a-tint;
+      color: $side-a-deep;
+      font-weight: 600;
+    }
+
+    &--selected.coach-note__target--b {
+      border-color: $side-b;
+      background: $side-b-tint;
+      color: $side-b-deep;
+      font-weight: 600;
+    }
+  }
+
+  &__radio,
+  &__visually-hidden {
+    @include visually-hidden;
+  }
+
+  &__input {
+    @include field;
+    resize: vertical;
+  }
+
+  &__error {
+    color: $danger;
+    font-size: $text-sm;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+  }
+
+  &__send {
+    @include button-primary;
+  }
+
+  &__resume {
+    @include button-secondary;
+  }
+}

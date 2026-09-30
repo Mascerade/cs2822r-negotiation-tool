@@ -1,0 +1,333 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.chat-thread {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: $space-6;
+  padding: $space-5 0 $space-7;
+
+  // The table's centre line.
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    background: $rule;
+
+    @media (max-width: #{$bp-md - 1px}) {
+      display: none;
+    }
+  }
+
+  &__waiting {
+    position: relative;
+    align-self: center;
+    padding: $space-2 $space-4;
+    background: $paper;
+    color: $ink-soft;
+    font-size: $text-sm;
+  }
+
+  &__round {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: $space-4;
+  }
+
+  &__round-title {
+    align-self: center;
+    padding: $space-1 $space-3;
+    border: 1px solid $rule;
+    border-radius: $radius-pill;
+    background: $paper;
+    font: 600 #{$text-xs}/1.2 $font-ui;
+    color: $ink-soft;
+  }
+
+  &__round-of {
+    font-weight: 400;
+    color: $ink-faint;
+  }
+
+  &__turn {
+    --side: #{$side-a};
+    --side-tint: #{$side-a-tint};
+    --side-deep: #{$side-a-deep};
+
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+    width: min(100%, 36rem);
+
+    @media (min-width: $bp-md) {
+      width: calc(50% - #{$space-5});
+    }
+
+    &--a {
+      align-self: flex-start;
+    }
+
+    &--b {
+      --side: #{$side-b};
+      --side-tint: #{$side-b-tint};
+      --side-deep: #{$side-b-deep};
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+  }
+
+  &__speaker {
+    display: flex;
+    align-items: center;
+    gap: $space-1;
+    font: 600 #{$text-sm}/1.2 $font-ui;
+    color: var(--side-deep);
+  }
+
+  &__star {
+    color: $star;
+  }
+
+  &__bubble {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: $space-3;
+    padding: $space-3 $space-4;
+    border-radius: $radius-lg;
+    background: $paper-raised;
+    border: 1px solid $rule;
+    font: 400 #{$text-md}/1.55 $font-ui;
+    max-width: 100%;
+
+    .chat-thread__turn--a & {
+      border-top-left-radius: $radius-sm;
+      border-left: 3px solid var(--side);
+    }
+
+    .chat-thread__turn--b & {
+      border-top-right-radius: $radius-sm;
+      border-right: 3px solid var(--side);
+    }
+
+    .chat-thread__turn--starred & {
+      background: var(--side-tint);
+    }
+
+    // Turn references (T1, T2 ...) match the observer's citations.
+    &[data-turn]::after {
+      content: attr(data-turn);
+      position: absolute;
+      top: $space-2;
+      font: 500 #{$text-xs}/1 $font-ui;
+      color: $ink-faint;
+      font-variant-numeric: tabular-nums;
+
+      .chat-thread__turn--a & {
+        right: calc(100% + #{$space-2});
+      }
+
+      .chat-thread__turn--b & {
+        left: calc(100% + #{$space-2});
+      }
+
+      @media (max-width: #{$bp-md - 1px}) {
+        display: none;
+      }
+    }
+
+    &--streaming::after {
+      content: '';
+      display: inline-block;
+      width: 0.5em;
+      height: 1em;
+      margin-top: -$space-2;
+      background: var(--side);
+      animation: caret 1s steps(1) infinite;
+    }
+  }
+
+  &__paragraph {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  &__silent {
+    color: $ink-faint;
+    font-style: italic;
+  }
+
+  &__typing {
+    display: inline-flex;
+    gap: 4px;
+    padding: $space-1 0;
+
+    span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--side);
+      opacity: 0.35;
+      animation: typing 1.2s ease-in-out infinite;
+
+      &:nth-child(2) {
+        animation-delay: 0.15s;
+      }
+
+      &:nth-child(3) {
+        animation-delay: 0.3s;
+      }
+    }
+  }
+
+  // Formal moves look like papers slid across the table.
+  &__action {
+    display: flex;
+    flex-direction: column;
+    gap: $space-1;
+    max-width: 100%;
+    padding: $space-2 $space-4;
+    border: 1px solid var(--side);
+    border-radius: $radius-sm;
+    background: $paper-raised;
+    box-shadow: $shadow-lift;
+    font-size: $text-sm;
+
+    &--proposal {
+      border-width: 1px 1px 1px 6px;
+      padding: $space-3 $space-4;
+
+      .chat-thread__turn--b & {
+        border-width: 1px 6px 1px 1px;
+      }
+    }
+
+    &--accept_deal {
+      border-color: $success;
+      color: $success;
+    }
+
+    &--walk_away,
+    &--reject_deal {
+      border-color: $danger;
+      color: $danger;
+    }
+
+    &--void {
+      border-style: dashed;
+      border-color: $rule-strong;
+      box-shadow: none;
+      color: $ink-faint;
+    }
+  }
+
+  &__action-title {
+    font: 600 #{$text-sm}/1.3 $font-ui;
+  }
+
+  &__terms {
+    white-space: pre-wrap;
+    font: 400 #{$text-sm}/1.55 $font-read;
+    color: $ink;
+  }
+
+  &__note {
+    position: relative;
+    align-self: center;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-width: 30rem;
+    padding: $space-2 $space-4;
+    border: 1px dashed $ink-soft;
+    border-radius: $radius-md;
+    background: $paper;
+    font-size: $text-sm;
+    color: $ink;
+  }
+
+  &__note-label {
+    font: 600 #{$text-xs}/1.3 $font-ui;
+    color: $ink-soft;
+  }
+
+  &__round-cost {
+    position: relative;
+    align-self: center;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: $space-1 $space-3;
+    padding: $space-1 $space-3;
+    border-radius: $radius-pill;
+    background: $paper-sunk;
+    font: 400 #{$text-xs}/1.4 $font-ui;
+    color: $ink-soft;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__round-cost-part {
+    color: $ink;
+  }
+
+  &__round-cost-total {
+    font-weight: 600;
+    color: $ink;
+  }
+
+  &__end {
+    position: relative;
+    align-self: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: $space-2;
+    max-width: 38rem;
+    padding: $space-4 $space-5;
+    border: 1px solid $rule-strong;
+    border-radius: $radius-md;
+    background: $paper-raised;
+    text-align: center;
+
+    &--agreement {
+      border-color: $success;
+    }
+
+    .chat-thread__terms {
+      align-self: stretch;
+      text-align: left;
+    }
+  }
+
+  &__end-title {
+    font: 700 #{$text-lg}/1.2 $font-ui;
+
+    .chat-thread__end--agreement & {
+      color: $success;
+    }
+  }
+}
+
+@keyframes typing {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+
+  50% {
+    opacity: 0.9;
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
