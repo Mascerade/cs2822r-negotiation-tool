@@ -1,0 +1,10 @@
+.vscode/
+api-key.json
+.DS_Store
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.pytest_cache/
+backend/data/
+*.tsbuildinfo
