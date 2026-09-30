@@ -204,7 +204,12 @@ export function ChatThread({ run, streaming, closedRounds }: Props) {
                 starred={streaming.role === setup.role_of_interest}
                 streaming
               >
-                <div className={cx(styles['chat-thread__bubble'], styles['chat-thread__bubble--streaming'])}>
+                <div
+                  className={cx(
+                    styles['chat-thread__bubble'],
+                    streaming.text && styles['chat-thread__bubble--streaming'],
+                  )}
+                >
                   {streaming.text ? (
                     <Paragraphs text={streaming.text} />
                   ) : (

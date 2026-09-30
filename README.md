@@ -2,12 +2,26 @@
 
 Practice for a real negotiation by watching two AI agents play it out first. Each side gets its own private case documents plus the shared ones. They negotiate turn by turn: propose, accept, reject, or walk away. Afterwards an observer analyzes how *your* side did.
 
-- Negotiators: Claude Haiku 4.5 (`claude-haiku-4-5`)
-- Observer: Claude Sonnet 5.5 (`claude-sonnet-5-5`), with adaptive thinking and the server-side refusal fallback
+## Providers and models
+
+The key lives in `api-key.json` at the repo root as `{"claude-key": "..."}`. The file is git-ignored. Point `NEGOTIAITOR_KEY_FILE` elsewhere to use a different file.
+
+| `NEGOTIAITOR_PROVIDER` | Key | Negotiators | Observer |
+|---|---|---|---|
+| `harvard` (default) | Harvard API Portal key for HUIT AI Services (Bedrock), sent as `x-api-key` | `us.anthropic.claude-haiku-4-5-20251001-v1:0` | `us.anthropic.claude-sonnet-4-6` |
+| `anthropic` | Anthropic Console key (`sk-ant-...`) | `claude-haiku-4-5` | `claude-sonnet-5-5`, with the server-side refusal fallback |
+
+Override the models with `NEGOTIAITOR_NEGOTIATOR_MODEL` / `NEGOTIAITOR_OBSERVER_MODEL`. The Harvard gateway has three limits:
+
+- It refuses Sonnet 5.5 (403, "not available through Harvard's Bedrock API").
+- Its Sonnet 5 rejects structured outputs, which the observer's report relies on. That's why the observer runs on Sonnet 4.6 there.
+- It doesn't support top-level automatic caching or server-side fallbacks.
+
+The `us.` IDs keep processing in the US. Negotiators think briefly before each turn (a 1,500-token budget), which stops them misjudging offers.
+
+Check your remaining monthly budget with `curl -H "x-api-key: $KEY" https://apis.huit.harvard.edu/ais-bedrock-llm/apigee/quota`.
 
 ## Running it
-
-The API key lives in `api-key.json` at the repo root as `{"claude-key": "sk-ant-..."}`. The file is git-ignored. Point `NEGOTIAITOR_KEY_FILE` elsewhere to use a different file.
 
 ```bash
 # Backend (FastAPI, conda env cs2822r)

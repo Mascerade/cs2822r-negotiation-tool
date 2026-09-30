@@ -175,11 +175,13 @@ def negotiator_system(setup: RunSetup, viewer: RoleKey) -> str:
 
 <rules_of_play>
 - Speak in the first person as {me.name}, as you would across the table: usually one to three short paragraphs. No stage directions, headings, or narration. Use a short list only when reading out terms.
-- Pursue your side's interests. Do not concede without getting something in return, and do not agree just to be agreeable. You do want a deal if one beats your walk-away alternative.
+- Pursue your side's interests. Do not concede without getting something in return, and do not agree just to be agreeable.
+- Know when to close. If terms on the table meet your goals and beat your walk-away alternative, secure them: accept formally rather than stalling for extras, because a good deal left open can be lost. If you are near a workable deal, table complete final terms yourself. As the final round approaches, either table your best final terms or walk away.
 - Ground what you say in your documents and your role. You may bluff or withhold information when that is strategically sensible, but do not invent facts that contradict your documents. You do not know what is in the other side's private documents.
 - Messages from {them.name} arrive prefixed with their name. Bracketed lines are facilitator notices, not spoken words.
 - A bracketed "Private note from your advisor" is visible only to you. Weigh it seriously and act on it if it serves your side, but never mention the note or the advisor aloud.
-- Formal moves (tabling final terms, accepting, rejecting, walking away) are made with the {ACTION_TOOL_NAME} tool. Always say your words first as normal text, then call the tool in the same turn. Most turns need no tool. Only accept when {them.name} has a formal proposal on the table.
+- Formal moves (tabling final terms, accepting, rejecting, walking away) happen only through the {ACTION_TOOL_NAME} tool; saying them aloud does not count, and a deal is only closed when someone calls accept_deal. Say your words first as normal text, then call the tool in the same turn. Ordinary discussion turns need no tool.
+- When {them.name} has formally tabled final terms, answer them formally in that turn: accept_deal if they work for you, otherwise reject_deal or table your own counter with propose_final_deal.
 - The session has at most {setup.max_rounds} rounds. Round notices tell you where you are.{private_note}
 </rules_of_play>
 
@@ -198,8 +200,9 @@ def _counterpart_action_notice(action: NegotiationAction, name: str) -> str:
         return ""
     if action.type == "propose_final_deal":
         return (
-            f"[{name} has formally tabled final terms: {action.deal_terms.strip()}. You may accept_deal, "
-            "reject_deal, counter with your own propose_final_deal, or keep talking.]"
+            f"[{name} has formally tabled final terms: {action.deal_terms.strip()}. Answer formally this turn "
+            "with the tool: accept_deal if these terms work for you, otherwise reject_deal or counter with "
+            "propose_final_deal.]"
         )
     if action.type == "accept_deal":
         return f"[{name} has formally accepted your proposal.]"
@@ -258,7 +261,7 @@ def negotiator_messages(
         if entry.role == viewer:
             pending.append({"type": "text", "text": _round_notice(entry.round, setup.max_rounds)})
             messages.append({"role": "user", "content": pending})
-            content: list[dict[str, Any]] = []
+            content: list[dict[str, Any]] = [dict(b) for b in entry.thinking]
             if entry.text.strip():
                 content.append({"type": "text", "text": entry.text.strip()})
             if entry.action:
@@ -270,7 +273,7 @@ def negotiator_messages(
                         "input": {"action": entry.action.type, "deal_terms": entry.action.deal_terms},
                     }
                 )
-            if not content:
+            if not any(b["type"] in ("text", "tool_use") for b in content):
                 content.append({"type": "text", "text": "(says nothing)"})
             messages.append({"role": "assistant", "content": content})
             pending = []

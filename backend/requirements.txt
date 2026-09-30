@@ -1,6 +1,6 @@
 fastapi>=0.118
 uvicorn[standard]>=0.37
-anthropic>=0.70
+anthropic[bedrock]>=1.9
 pydantic>=2.12
 python-multipart>=0.0.20
 python-docx>=1.2

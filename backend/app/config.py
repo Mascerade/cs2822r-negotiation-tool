@@ -11,10 +11,25 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 KEY_FILE = Path(os.environ.get("NEGOTIAITOR_KEY_FILE", REPO_ROOT / "api-key.json"))
 DATA_DIR = Path(os.environ.get("NEGOTIAITOR_DATA_DIR", REPO_ROOT / "backend" / "data"))
 
-NEGOTIATOR_MODEL = "claude-haiku-4-5"
-OBSERVER_MODEL = "claude-sonnet-5-5"
+# "harvard": HUIT AI Services Bedrock gateway (Harvard API Portal key, sent as x-api-key).
+# "anthropic": the Claude API directly (Anthropic Console key).
+PROVIDER = os.environ.get("NEGOTIAITOR_PROVIDER", "harvard")
+HARVARD_BASE_URL = os.environ.get("NEGOTIAITOR_HARVARD_BASE_URL", "https://apis.huit.harvard.edu/ais-bedrock-llm/v2")
 
-NEGOTIATOR_MAX_TOKENS = 1500
+_DEFAULT_MODELS = {
+    # On the gateway, Sonnet 5.5 is refused (403) and Sonnet 5 rejects structured outputs
+    # (output_config.format and strict tools), which the observer's report relies on.
+    # Sonnet 4.6 supports them. The us. prefix keeps processing in the US.
+    "harvard": ("us.anthropic.claude-haiku-4-5-20251001-v1:0", "us.anthropic.claude-sonnet-4-6"),
+    "anthropic": ("claude-haiku-4-5", "claude-sonnet-5-5"),
+}
+NEGOTIATOR_MODEL = os.environ.get("NEGOTIAITOR_NEGOTIATOR_MODEL", _DEFAULT_MODELS[PROVIDER][0])
+OBSERVER_MODEL = os.environ.get("NEGOTIAITOR_OBSERVER_MODEL", _DEFAULT_MODELS[PROVIDER][1])
+
+# Haiku 4.5 takes a fixed thinking budget. A small one fixes basic misjudgments (e.g. countering
+# below an offer that already beats your goal) for a few tenths of a cent per turn.
+NEGOTIATOR_THINKING_BUDGET = 1500
+NEGOTIATOR_MAX_TOKENS = 1500 + NEGOTIATOR_THINKING_BUDGET
 DEBRIEF_MAX_TOKENS = 4000
 OBSERVER_MAX_TOKENS = 32000
 OBSERVER_EFFORT = "high"
@@ -38,6 +53,7 @@ PRICING: dict[str, ModelPrice] = {
     "claude-sonnet-5-5": ModelPrice(input=2.00, output=10.00, cache_write=2.50, cache_read=0.20),
     # Models the observer's server-side refusal fallback may route to.
     "claude-sonnet-5": ModelPrice(input=2.00, output=10.00, cache_write=2.50, cache_read=0.20),
+    "claude-sonnet-4-6": ModelPrice(input=3.00, output=15.00, cache_write=3.75, cache_read=0.30),
     "claude-opus-5-5": ModelPrice(input=4.00, output=20.00, cache_write=5.00, cache_read=0.40),
     "claude-opus-4-8": ModelPrice(input=5.00, output=25.00, cache_write=6.25, cache_read=0.50),
 }

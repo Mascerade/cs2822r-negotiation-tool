@@ -147,11 +147,12 @@ export function contextTokens(draft: SetupDraft, viewer: RoleKey | null): number
   return docs + estimateTokens(draft.shared_context) + privateCtx
 }
 
-// Keep in sync with backend/app/config.py PRICING.
+// Keep in sync with backend/app/config.py (default Harvard gateway models: Haiku 4.5 + Sonnet 4.6).
 const HAIKU = { input: 1, output: 5, write: 1.25, read: 0.1 }
-const SONNET = { input: 2, output: 10 }
+const SONNET = { input: 3, output: 15 }
 const PROMPT_OVERHEAD = 1_200 // rules of play + role card
 const TOKENS_PER_MESSAGE = 250
+const THINKING_PER_TURN = 700 // negotiators think briefly before each message
 const OBSERVER_OUTPUT = 8_000
 
 /**
@@ -166,7 +167,7 @@ export function estimateRunCost(draft: SetupDraft): number {
     for (let turn = 0; turn < draft.max_rounds; turn++) {
       const history = turn * 2 * TOKENS_PER_MESSAGE
       total += turn === 0 ? perMillion(system, HAIKU.write) : perMillion(system, HAIKU.read)
-      total += perMillion(history, HAIKU.input) + perMillion(TOKENS_PER_MESSAGE, HAIKU.output)
+      total += perMillion(history, HAIKU.write) + perMillion(TOKENS_PER_MESSAGE + THINKING_PER_TURN, HAIKU.output)
     }
     // Debrief
     total += perMillion(system, HAIKU.read) + perMillion(draft.max_rounds * 2 * TOKENS_PER_MESSAGE, HAIKU.input)

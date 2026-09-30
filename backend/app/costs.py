@@ -2,17 +2,25 @@
 
 from __future__ import annotations
 
+import re
+
 from .config import PRICING, ModelPrice
 from .schemas import CallUsage, CostAgent, CostEntry, CostPhase, CostSummary, RoundCost
 
 _PER_TOKEN = 1 / 1_000_000
 
 
+def canonical_model(model: str) -> str:
+    """Map Bedrock IDs (e.g. us.anthropic.claude-haiku-4-5-20251001-v1:0) to the pricing-table name."""
+    name = re.sub(r"^(?:[a-z]+\.)?anthropic\.", "", model)
+    name = re.sub(r"-v\d+(?::\d+)?$", "", name)
+    return re.sub(r"-\d{8}$", "", name)
+
+
 def price_for(model: str, requested_model: str | None = None) -> ModelPrice:
-    if model in PRICING:
-        return PRICING[model]
-    if requested_model and requested_model in PRICING:
-        return PRICING[requested_model]
+    for candidate in (model, requested_model):
+        if candidate and canonical_model(candidate) in PRICING:
+            return PRICING[canonical_model(candidate)]
     raise KeyError(f"No pricing configured for model {model!r}")
 
 

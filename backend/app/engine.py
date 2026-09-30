@@ -193,7 +193,9 @@ class RunController:
 
         await self._record_cost(result.usage, phase="turn", agent=speaker, round=round_no)
         action = self._apply_action(speaker, round_no, result.action)
-        entry = TranscriptEntry(kind="message", role=speaker, round=round_no, text=result.text, action=action)
+        entry = TranscriptEntry(
+            kind="message", role=speaker, round=round_no, text=result.text, action=action, thinking=result.thinking
+        )
         self.run.transcript.append(entry)
         await self.emit(
             "message_end",

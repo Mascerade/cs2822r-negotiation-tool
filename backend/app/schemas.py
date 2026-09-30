@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -88,6 +88,9 @@ class TranscriptEntry(BaseModel):
     round: int
     text: str
     action: NegotiationAction | None = None
+    # The speaker's own thinking blocks, replayed verbatim to that agent on later turns
+    # (required alongside tool calls when thinking is on). Never shown to the other side.
+    thinking: list[dict[str, Any]] = Field(default_factory=list)
     created_at: datetime = Field(default_factory=utcnow)
 
 

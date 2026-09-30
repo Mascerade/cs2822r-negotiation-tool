@@ -49,3 +49,23 @@ def test_summary_rollups():
     assert s.by_phase == pytest.approx({"turn": 4.0, "debrief": 0.5, "observer": 2.0})
     assert [(r.round, r.a_usd, r.b_usd, r.cumulative_usd) for r in s.by_round] == [(1, 1.0, 2.0, 3.0), (2, 1.0, 0.0, 4.0)]
     assert s.total_usd == pytest.approx(sum(e.usd for e in entries))
+
+
+@pytest.mark.parametrize(
+    "bedrock_id, expected",
+    [
+        ("us.anthropic.claude-haiku-4-5-20251001-v1:0", "claude-haiku-4-5"),
+        ("global.anthropic.claude-sonnet-5-5", "claude-sonnet-5-5"),
+        ("us.anthropic.claude-opus-4-6-v1", "claude-opus-4-6"),
+        ("claude-haiku-4-5", "claude-haiku-4-5"),
+    ],
+)
+def test_canonical_model_strips_bedrock_prefixes(bedrock_id, expected):
+    from app.costs import canonical_model
+
+    assert canonical_model(bedrock_id) == expected
+
+
+def test_bedrock_ids_are_priced():
+    usage = CallUsage(model="us.anthropic.claude-haiku-4-5-20251001-v1:0", input_tokens=1_000_000)
+    assert cost_entry(usage, phase="turn", agent="a", round=1).usd == pytest.approx(1.0)

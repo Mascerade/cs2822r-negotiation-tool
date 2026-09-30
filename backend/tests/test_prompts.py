@@ -100,3 +100,14 @@ def test_observer_prompt_includes_everything(setup_factory):
     assert "played from shared information only" in text
     assert "coach note to Camp Commander" in text
     assert "T1 (round 1), FWB: one" in text and "T2 (round 1), Camp Commander: two" in text
+
+
+def test_own_thinking_is_replayed_before_tool_use(setup_factory):
+    setup = setup_factory()
+    thinking = [{"type": "thinking", "thinking": "They need a win.", "signature": "sig"}]
+    action = NegotiationAction(type="walk_away", tool_use_id="toolu_9")
+    t = [TranscriptEntry(kind="message", role="a", round=1, text="Goodbye.", action=action, thinking=thinking)]
+    assistant = prompts.negotiator_messages(setup, t, "a", next_round=None)[1]["content"]
+    assert [b["type"] for b in assistant] == ["thinking", "text", "tool_use"]
+    b_view = str(prompts.negotiator_messages(setup, t, "b", next_round=1))
+    assert "They need a win." not in b_view
