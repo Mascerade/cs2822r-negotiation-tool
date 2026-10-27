@@ -1,0 +1,310 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.strategize {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: $space-5;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: $space-5 $space-5 $space-8;
+
+  @media (max-width: $bp-lg) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (max-width: $bp-md) {
+    padding: $space-3 $space-3 $space-8;
+  }
+
+  &__center {
+    @include page;
+    text-align: center;
+  }
+
+  &__map-card {
+    @include card;
+    padding: $space-5;
+  }
+
+  &__map-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-3;
+    margin-bottom: $space-2;
+  }
+
+  &__title {
+    font: 600 #{$text-lg}/1.3 $font-display;
+    letter-spacing: -0.01em;
+  }
+
+  &__toggle {
+    display: inline-flex;
+    padding: 2px;
+    border-radius: $radius-md;
+    background: rgba(118, 118, 128, 0.12);
+  }
+
+  &__toggle-item {
+    padding: 0.3rem 0.8rem;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    font: 500 #{$text-sm}/1.3 $font-ui;
+    cursor: pointer;
+
+    &--on {
+      background: $surface;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  &__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-1 $space-4;
+    margin-top: $space-4;
+    padding-top: $space-3;
+    border-top: 1px solid $hairline;
+    font: 400 #{$text-xs}/1.4 $font-ui;
+    color: $text-tertiary;
+  }
+
+  &__swatch {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 4px;
+    vertical-align: -1px;
+    border-radius: 50%;
+    background: $neutral-node;
+
+    &--you {
+      background: $you;
+    }
+
+    &--them {
+      background: $them;
+    }
+  }
+
+  &__dash {
+    display: inline-block;
+    width: 18px;
+    margin-right: 4px;
+    vertical-align: middle;
+    border-top: 1.5px dashed $text-tertiary;
+  }
+
+  &__composer {
+    display: flex;
+    align-items: flex-end;
+    gap: $space-2;
+    margin-top: $space-4;
+
+    @media (max-width: $bp-md) {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+
+  &__input {
+    @include field;
+    resize: vertical;
+    min-height: 3rem;
+    border-radius: $radius-lg;
+    padding: $space-3 $space-4;
+  }
+
+  &__primary {
+    @include button-primary;
+    @include button-large;
+  }
+
+  &__suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+    margin-top: $space-3;
+  }
+
+  &__suggestion {
+    max-width: 100%;
+    padding: 0.35rem 0.8rem;
+    border: 1px solid $hairline;
+    border-radius: $radius-pill;
+    background: $surface;
+    font: 400 #{$text-sm}/1.35 $font-ui;
+    color: $text-secondary;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      border-color: $accent;
+      color: $text;
+    }
+  }
+
+  &__panel {
+    align-self: start;
+    position: sticky;
+    top: 68px;
+    @include card;
+    padding: $space-5;
+
+    @media (max-width: $bp-lg) {
+      position: static;
+    }
+  }
+
+  &__history {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-1;
+    margin-bottom: $space-4;
+    padding-bottom: $space-4;
+    border-bottom: 1px solid $hairline;
+  }
+
+  &__chip {
+    max-width: 100%;
+    padding: 0.25rem 0.7rem;
+    border: 1px solid $hairline;
+    border-radius: $radius-pill;
+    background: $surface;
+    font: 500 #{$text-xs}/1.4 $font-ui;
+    color: $text-secondary;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &--on {
+      border-color: $text;
+      color: $text;
+    }
+  }
+
+  &__eyebrow {
+    @include eyebrow;
+    margin-bottom: $space-1;
+  }
+
+  &__panel-title {
+    font: 600 #{$text-lg}/1.3 $font-display;
+  }
+
+  &__muted {
+    @include hint;
+  }
+
+  &__intro &__muted {
+    margin-top: $space-2;
+  }
+
+  &__note {
+    margin-top: $space-3;
+    padding: $space-2 $space-3;
+    border-radius: $radius-md;
+    background: $accent-tint;
+    font: 400 #{$text-sm}/1.45 $font-ui;
+    color: $you-deep;
+  }
+
+  &__error {
+    margin-top: $space-2;
+    color: $danger;
+    font-size: $text-sm;
+  }
+
+  &__progress {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    margin-top: $space-3;
+    padding: $space-3;
+    border-radius: $radius-md;
+    background: $surface-sunk;
+  }
+
+  &__spinner {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid $hairline-strong;
+    border-top-color: $accent;
+    animation: spin 900ms linear infinite;
+    flex-shrink: 0;
+  }
+
+  &__progress-text {
+    flex: 1;
+    font: 400 #{$text-sm}/1.4 $font-ui;
+  }
+
+  &__quiet {
+    @include button-quiet;
+  }
+
+  &__summary {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: $space-2;
+    margin-top: $space-4;
+    font: 400 #{$text-md}/1.5 $font-ui;
+  }
+
+  &__section {
+    margin-top: $space-5;
+  }
+
+  &__section-title {
+    font: 600 #{$text-sm}/1.3 $font-ui;
+    color: $text-secondary;
+    margin-bottom: $space-2;
+  }
+
+  &__changes,
+  &__quotes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: $space-3;
+
+    li {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: $space-1;
+    }
+  }
+
+  &__badge {
+    @include pill(#fff, $text);
+  }
+
+  &__quotes q {
+    font: 400 #{$text-md}/1.5 $font-ui;
+    font-style: italic;
+  }
+
+  &__outcome {
+    font: 400 #{$text-md}/1.5 $font-ui;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
