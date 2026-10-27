@@ -1,11 +1,12 @@
 @use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
 
 .phase-loader {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: $space-3;
-  padding: $space-8 $space-4;
+  padding: 22vh $space-4 $space-8;
   text-align: center;
 
   &__spinner {
@@ -13,19 +14,19 @@
     height: 28px;
     border-radius: 50%;
     border: 2.5px solid $hairline;
-    border-top-color: $accent;
+    border-top-color: $text;
     animation: spin 900ms linear infinite;
   }
 
   &__title {
     font: 600 #{$text-xl}/1.3 $font-display;
     letter-spacing: -0.015em;
+    margin-top: $space-2;
   }
 
   &__detail {
     max-width: 30rem;
-    font: 400 #{$text-md}/1.5 $font-ui;
-    color: $text-secondary;
+    @include caption;
   }
 }
 

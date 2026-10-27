@@ -4,47 +4,51 @@
 .case-review {
   @include page;
 
-  &__eyebrow {
-    @include eyebrow;
-    margin-bottom: $space-2;
-  }
-
   &__title {
-    font: 700 #{$text-2xl}/1.2 $font-display;
-    letter-spacing: -0.02em;
+    @include title;
+    text-align: center;
   }
 
   &__summary {
-    margin-top: $space-2;
-    font: 400 #{$text-lg}/1.55 $font-ui;
+    max-width: 34rem;
+    margin: $space-3 auto 0;
+    font: 400 #{$text-lg}/1.5 $font-ui;
     color: $text-secondary;
+    text-align: center;
   }
 
-  &__parties {
+  &__matchup {
+    position: relative;
     display: grid;
-    grid-template-columns: 1fr 1px 1fr;
-    gap: $space-4;
-    margin-top: $space-6;
-
-    @media (max-width: $bp-md) {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  &__vs {
-    background: $hairline;
-
-    @media (max-width: $bp-md) {
-      display: none;
-    }
+    grid-template-columns: 1fr 1fr;
+    gap: $space-2;
+    margin-top: $space-7;
   }
 
   &__party {
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    padding: $space-4;
-    border-radius: $radius-lg;
+    align-items: flex-start;
+    gap: $space-1;
+    min-height: 120px;
+    padding: $space-5;
+    border: 0;
+    border-radius: $radius-xl;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 150ms $ease, filter 150ms $ease;
+
+    &:hover {
+      filter: brightness(0.98);
+    }
+
+    &:active {
+      transform: scale(0.99);
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
 
     &--you {
       background: $you-tint;
@@ -52,88 +56,207 @@
 
     &--them {
       background: $them-tint;
+      align-items: flex-end;
+      text-align: right;
     }
   }
 
-  &__party-role {
-    @include eyebrow;
+  &__role {
+    font: 600 #{$text-sm}/1 $font-ui;
   }
 
-  &__party--you &__party-role {
-    color: $you-deep;
+  &__party--you &__role {
+    color: $you;
   }
 
-  &__party--them &__party-role {
-    color: $them-deep;
+  &__party--them &__role {
+    color: $them;
   }
 
-  &__party-name {
-    font: 600 #{$text-lg}/1.3 $font-display;
+  &__name {
+    margin-top: auto;
+    font: 600 #{$text-xl}/1.2 $font-display;
+    letter-spacing: -0.015em;
+    color: $text;
   }
 
-  &__party-desc {
-    @include hint;
-  }
+  &__swap {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 4px solid $bg;
+    border-radius: 50%;
+    background: $surface;
+    color: $text;
+    box-shadow: $shadow-soft;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
 
-  &__switch {
-    @include button-quiet;
-    margin-top: $space-2;
-  }
+    svg {
+      width: 16px;
+      height: 16px;
+    }
 
-  &__sections {
-    margin: $space-6 0;
-    border-bottom: 1px solid $hairline;
-  }
+    &:hover:not(:disabled) {
+      background: $surface-sunk;
+    }
 
-  &__subhead {
-    font: 600 #{$text-sm}/1.3 $font-ui;
-    color: $text-secondary;
-    margin: $space-4 0 $space-1;
-
-    &:first-child {
-      margin-top: 0;
+    &:focus-visible {
+      @include focus-ring;
     }
   }
 
-  &__list {
-    margin: 0;
-    padding-left: 1.1rem;
-    font: 400 #{$text-md}/1.55 $font-ui;
-  }
-
-  &__text {
-    font: 400 #{$text-md}/1.55 $font-ui;
-  }
-
-  &__empty,
-  &__note {
-    @include hint;
-  }
-
-  &__note {
-    margin-bottom: $space-2;
-  }
-
-  &__facts {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  &__fact {
+  &__stats {
     display: grid;
-    grid-template-columns: 6.5rem 1fr;
-    gap: $space-1 $space-3;
-    padding: $space-3 0;
+    grid-template-columns: repeat(4, 1fr);
+    gap: $space-2;
+    margin: $space-2 0 $space-6;
+  }
 
-    & + & {
-      border-top: 1px solid $hairline;
+  &__stat {
+    @include panel;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: $space-4;
+    border: 0;
+    border-radius: $radius-lg + 6px;
+    cursor: pointer;
+    transition: background-color 150ms $ease;
+
+    &:hover {
+      background: $surface-hover;
     }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  &__stat-value {
+    font: 600 #{$text-2xl}/1 $font-display;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__stat-label {
+    @include caption;
+  }
+
+  &__start {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: $space-3;
+    margin-top: $space-7;
+  }
+
+  &__go {
+    @include button-primary;
+    @include button-large;
+    min-width: 220px;
+  }
+
+  &__plan {
+    @include caption;
+
+    button {
+      border: 0;
+      background: none;
+      padding: 0;
+      font: inherit;
+      color: $accent;
+      cursor: pointer;
+    }
+  }
+
+  &__adjust {
+    @include panel;
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+    width: min(360px, 100%);
+    padding: $space-3 $space-4;
+    border-radius: $radius-lg + 4px;
+
+    label {
+      display: grid;
+      grid-template-columns: 6rem 1fr 1.5rem;
+      align-items: center;
+      gap: $space-3;
+      font-size: $text-sm;
+    }
+
+    input {
+      accent-color: $primary;
+    }
+
+    output {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  &__error {
+    color: $danger;
+    font-size: $text-sm;
+  }
+
+  &__empty {
+    @include caption;
+  }
+
+  &__group {
+    margin-bottom: $space-5;
+
+    h3 {
+      @include eyebrow;
+      margin-bottom: $space-2;
+    }
+
+    ul {
+      margin: 0;
+      padding-left: 1.1rem;
+      font: 400 #{$text-md}/1.55 $font-ui;
+    }
+  }
+
+  &__rows {
+    list-style: none;
+    margin: 0 0 $space-5;
+    padding: 0;
+
+    li {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: $space-1 $space-3;
+      padding: $space-3 0;
+      border-bottom: 1px solid $hairline;
+    }
+  }
+
+  &__row-title {
+    flex: 1;
+    font: 500 #{$text-md}/1.4 $font-ui;
+  }
+
+  &__row-meta {
+    @include caption;
+  }
+
+  &__row-text {
+    flex: 1 1 100%;
+    font: 400 #{$text-md}/1.5 $font-ui;
   }
 
   &__status {
-    align-self: start;
-    justify-self: start;
     @include pill($text-secondary, $surface-sunk);
 
     &--good {
@@ -152,49 +275,14 @@
     }
   }
 
-  &__fact-text {
-    font: 400 #{$text-md}/1.5 $font-ui;
-  }
-
   &__chips {
-    grid-column: 2;
     display: flex;
     flex-wrap: wrap;
     gap: $space-1;
   }
 
-  &__rows {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-
-    li {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 2px $space-3;
-      padding: $space-3 0;
-
-      & + li {
-        border-top: 1px solid $hairline;
-      }
-    }
-  }
-
-  &__row-title {
-    font: 500 #{$text-md}/1.4 $font-ui;
-  }
-
-  &__row-meta {
-    font: 400 #{$text-sm}/1.4 $font-ui;
-    color: $text-tertiary;
-  }
-
-  &__row-desc {
-    grid-column: 1 / -1;
-    @include hint;
-  }
-
   &__doc {
+    flex: 1;
     border: 0;
     background: none;
     padding: 0;
@@ -204,68 +292,14 @@
     cursor: pointer;
   }
 
-  &__footer {
-    position: sticky;
-    bottom: 0;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: $space-3;
-    margin-top: $space-6;
-    padding: $space-4 0 $space-5;
-    background: linear-gradient(to bottom, rgba(251, 251, 253, 0), $bg 30%);
-  }
-
-  &__plan {
-    display: flex;
-    align-items: center;
-    gap: $space-2;
-    @include hint;
-  }
-
-  &__adjust {
-    @include button-quiet;
-  }
-
-  &__advanced {
-    order: 3;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: $space-2;
-    padding: $space-3 $space-4;
-    border-radius: $radius-md;
-    background: $surface;
-    box-shadow: $shadow-soft;
-  }
-
-  &__range {
-    display: grid;
-    grid-template-columns: 7rem 1fr 2rem;
-    align-items: center;
-    gap: $space-3;
-    font-size: $text-sm;
-
-    input {
-      accent-color: $accent;
+  @media (max-width: $bp-md) {
+    &__stats {
+      grid-template-columns: repeat(2, 1fr);
     }
 
-    output {
-      text-align: right;
-      font-variant-numeric: tabular-nums;
+    &__party {
+      min-height: 100px;
+      padding: $space-4;
     }
-  }
-
-  &__error {
-    order: 4;
-    width: 100%;
-    color: $danger;
-    font-size: $text-sm;
-  }
-
-  &__start {
-    @include button-primary;
-    @include button-large;
   }
 }

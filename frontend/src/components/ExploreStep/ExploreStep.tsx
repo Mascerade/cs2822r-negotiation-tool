@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { api } from '../../api/client'
-import { parties } from '../../lib/caseHelpers'
 import { useCaseContext } from '../../state/CaseContext'
 import { CaseReview } from '../CaseReview/CaseReview'
 import { ExploreResults } from '../ExploreResults/ExploreResults'
@@ -8,46 +7,32 @@ import { PhaseLoader } from '../PhaseLoader/PhaseLoader'
 import { SimGrid } from '../SimGrid/SimGrid'
 import styles from './ExploreStep.module.scss'
 
-function Progress() {
+function Simulating() {
   const { data, refresh } = useCaseContext()
   const [stopping, setStopping] = useState(false)
-  const them = parties(data)?.them.name ?? 'the other side'
   const done = data.experiments.filter((e) => ['complete', 'error', 'stopped'].includes(e.status)).length
-
-  if (data.status === 'designing') {
-    return (
-      <PhaseLoader
-        title="Designing experiments"
-        detail={`Writing several strategies for you, and several guesses about what ${them} privately wants.`}
-      />
-    )
-  }
-  if (data.status === 'synthesizing') {
-    return <PhaseLoader title="Drawing conclusions" detail="Reading every transcript and debrief side by side." />
-  }
   return (
     <div className={styles['explore-step']}>
-      <header className={styles['explore-step__header']}>
-        <div>
-          <h1 className={styles['explore-step__title']}>Playing it out</h1>
-          <p className={styles['explore-step__lede']}>
-            {done} of {data.experiments.length} done. Open any to watch, or just wait.
-          </p>
-        </div>
-        <button
-          type="button"
-          className={styles['explore-step__stop']}
-          disabled={stopping}
-          onClick={async () => {
-            setStopping(true)
-            await api.stopExplore(data.id).catch(() => undefined)
-            refresh()
-          }}
-        >
-          {stopping ? 'Stopping…' : 'Stop and use what’s done'}
-        </button>
-      </header>
+      <h1 className={styles['explore-step__title']}>Simulating</h1>
+      <p className={styles['explore-step__count']}>
+        {done} of {data.experiments.length}
+      </p>
+      <div className={styles['explore-step__bar']} aria-hidden="true">
+        <span style={{ transform: `scaleX(${data.experiments.length ? done / data.experiments.length : 0})` }} />
+      </div>
       <SimGrid experiments={data.experiments} />
+      <button
+        type="button"
+        className={styles['explore-step__stop']}
+        disabled={stopping}
+        onClick={async () => {
+          setStopping(true)
+          await api.stopExplore(data.id).catch(() => undefined)
+          refresh()
+        }}
+      >
+        {stopping ? 'Stopping…' : 'Stop and use what’s done'}
+      </button>
     </div>
   )
 }
@@ -58,17 +43,16 @@ export function ExploreStep() {
 
   switch (data.status) {
     case 'analyzing':
-      return (
-        <PhaseLoader
-          title="Reading your materials"
-          detail={`${data.documents.length} documents. Working out who's who, what's true, and what's only rumor.`}
-        />
-      )
+      return <PhaseLoader title={`Reading ${data.documents.length} documents`} />
+    case 'designing':
+      return <PhaseLoader title="Designing experiments" />
+    case 'synthesizing':
+      return <PhaseLoader title="Drawing conclusions" />
+    case 'simulating':
+      return <Simulating />
     case 'error':
       return (
-        <div className={styles['explore-step__error']}>
-          <h1 className={styles['explore-step__title']}>Something went wrong</h1>
-          <p className={styles['explore-step__lede']}>{data.error}</p>
+        <PhaseLoader title="Something went wrong" detail={data.error ?? undefined} still>
           <button
             type="button"
             className={styles['explore-step__retry']}
@@ -82,13 +66,11 @@ export function ExploreStep() {
           >
             Try again
           </button>
-        </div>
+        </PhaseLoader>
       )
     case 'ready':
       return <CaseReview />
     case 'explored':
       return <ExploreResults />
-    default:
-      return <Progress />
   }
 }

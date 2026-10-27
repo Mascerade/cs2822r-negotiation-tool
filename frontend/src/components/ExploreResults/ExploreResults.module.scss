@@ -1,79 +1,146 @@
 @use '../../styles/tokens' as *;
 @use '../../styles/mixins' as *;
 
-.explore-results {
+.results {
   @include page;
 
-  &__eyebrow {
-    @include eyebrow;
-    margin-bottom: $space-2;
-  }
-
   &__headline {
-    font: 700 #{$text-2xl}/1.25 $font-display;
-    letter-spacing: -0.02em;
+    @include title;
   }
 
-  &__stats {
-    @include hint;
-    margin-top: $space-2;
+  &__outcomes {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+    margin-top: $space-4;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+
+    &:hover .results__tally {
+      color: $text;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
   }
 
-  &__group {
-    margin-top: $space-7;
+  &__squares {
+    display: flex;
+    gap: 3px;
   }
 
-  &__group-title {
-    font: 600 #{$text-xl}/1.3 $font-display;
-    letter-spacing: -0.015em;
+  &__square {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    background: $hairline-strong;
+
+    &--deal {
+      background: $success;
+    }
+
+    &--walk,
+    &--error {
+      background: $danger;
+    }
   }
 
-  &__group-lede {
-    @include hint;
-    margin: 2px 0 $space-3;
+  &__tally {
+    @include caption;
+    transition: color 150ms $ease;
+  }
+
+  &__sims {
+    margin-top: $space-4;
   }
 
   &__insights {
     list-style: none;
-    margin: 0;
+    margin: $space-7 0 0;
     padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: $space-3;
   }
 
   &__insight {
-    @include card;
-    padding: $space-4 $space-5;
+    border-bottom: 1px solid $hairline;
+
+    &:first-child {
+      border-top: 1px solid $hairline;
+    }
   }
 
   &__insight-head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: 5.5rem 1fr auto;
+    align-items: center;
     gap: $space-3;
+    padding: $space-4 0;
+    cursor: pointer;
+  }
+
+  &__kind {
+    font: 600 #{$text-xs}/1 $font-ui;
+    color: $text-tertiary;
+
+    &--works {
+      color: $success;
+    }
+
+    &--counter_argument {
+      color: $them;
+    }
+
+    &--leverage {
+      color: $you;
+    }
+
+    &--risk {
+      color: $danger;
+    }
   }
 
   &__statement {
-    font: 500 #{$text-md}/1.45 $font-ui;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    font: 500 #{$text-lg}/1.4 $font-ui;
+    color: $text;
+    cursor: pointer;
+
+    &:focus-visible {
+      @include focus-ring;
+    }
   }
 
   &__detail {
-    margin-top: $space-2;
-    font: 400 #{$text-sm}/1.55 $font-ui;
-    color: $text-secondary;
+    padding: 0 0 $space-4 calc(5.5rem + #{$space-3});
+    animation: rise 200ms $ease;
+
+    p {
+      @include caption;
+      font-size: $text-md;
+      line-height: 1.55;
+    }
   }
 
   &__chips {
     display: flex;
     flex-wrap: wrap;
     gap: $space-1;
-    margin-top: $space-3;
+    margin-top: $space-2;
   }
 
   &__more {
-    margin-top: $space-7;
-    border-bottom: 1px solid $hairline;
+    @include button-quiet;
+    margin-top: $space-3;
+  }
+
+  &__section {
+    @include eyebrow;
+    margin: $space-7 0 $space-3;
   }
 
   &__strategies {
@@ -83,39 +150,74 @@
 
     li {
       display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 2px $space-3;
-      padding: $space-3 0;
-
-      & + li {
-        border-top: 1px solid $hairline;
-      }
+      grid-template-columns: minmax(0, 1fr) 120px 2.5rem;
+      align-items: center;
+      gap: $space-3;
+      padding: $space-2 0;
     }
   }
 
   &__strategy-name {
-    font: 500 #{$text-md}/1.4 $font-ui;
+    font: 400 #{$text-md}/1.4 $font-ui;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__strategy-bar {
+    height: 6px;
+    border-radius: 3px;
+    background: $surface-sunk;
+    overflow: hidden;
+
+    span {
+      display: block;
+      height: 100%;
+      border-radius: 3px;
+      background: $success;
+    }
   }
 
   &__strategy-score {
-    font: 400 #{$text-sm}/1.4 $font-ui;
-    color: $text-tertiary;
-  }
-
-  &__strategy-take {
-    grid-column: 1 / -1;
-    @include hint;
+    @include caption;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
   }
 
   &__footer {
+    position: sticky;
+    bottom: 0;
     display: flex;
     justify-content: center;
     margin-top: $space-7;
+    padding: $space-5 0;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0), $bg 35%);
   }
 
   &__next {
     @include button-primary;
     @include button-large;
-    text-decoration: none;
+    min-width: 220px;
+  }
+
+  @media (max-width: $bp-md) {
+    &__insight-head {
+      grid-template-columns: 1fr auto;
+    }
+
+    &__kind {
+      grid-column: 1 / -1;
+    }
+
+    &__detail {
+      padding-left: 0;
+    }
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
   }
 }

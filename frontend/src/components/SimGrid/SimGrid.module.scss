@@ -6,23 +6,24 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: $space-3;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: $space-2;
 
   &__tile {
-    @include card;
     display: flex;
     flex-direction: column;
+    align-items: center;
     gap: 2px;
     height: 100%;
-    padding: $space-4;
+    padding: $space-4 $space-2;
+    border-radius: $radius-lg + 6px;
     color: inherit;
+    text-align: center;
     text-decoration: none;
-    transition: box-shadow 200ms $ease, transform 200ms $ease;
+    transition: background-color 150ms $ease;
 
     &:hover {
-      box-shadow: $shadow-lift;
-      transform: translateY(-1px);
+      background: $surface-sunk;
     }
 
     &:focus-visible {
@@ -30,68 +31,76 @@
     }
 
     &--idle {
-      opacity: 0.6;
+      opacity: 0.45;
 
       &:hover {
-        box-shadow: $shadow-soft;
-        transform: none;
+        background: transparent;
       }
     }
   }
 
-  &__strategy {
-    font: 600 #{$text-sm}/1.35 $font-ui;
-  }
-
-  &__profile {
-    font: 400 #{$text-sm}/1.35 $font-ui;
-    color: $text-secondary;
-  }
-
-  &__bar {
+  &__ring {
     position: relative;
-    height: 3px;
-    margin: $space-3 0 $space-2;
-    border-radius: 2px;
-    background: $surface-sunk;
-    overflow: hidden;
+    width: 52px;
+    height: 52px;
+    margin-bottom: $space-2;
+
+    svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    --tone: #{$text-tertiary};
+
+    &--live {
+      --tone: #{$accent};
+    }
+
+    &--deal {
+      --tone: #{$success};
+    }
+
+    &--walk,
+    &--error {
+      --tone: #{$danger};
+    }
+
+    &--none {
+      --tone: #{$text-tertiary};
+    }
   }
 
-  &__fill {
+  &__track {
+    fill: none;
+    stroke: $surface-sunk;
+    stroke-width: 4;
+  }
+
+  &__arc {
+    fill: none;
+    stroke: var(--tone);
+    stroke-width: 4;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 500ms $ease;
+  }
+
+  &__glyph {
     position: absolute;
     inset: 0;
-    background: $accent;
-    transform-origin: left;
-    transition: transform 400ms $ease;
-  }
-
-  &__status {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 6px;
-    font: 500 #{$text-xs}/1.3 $font-ui;
-    color: $text-secondary;
-
-    &--good {
-      color: $success;
-    }
-
-    &--bad {
-      color: $danger;
-    }
+    justify-content: center;
+    font: 600 #{$text-md}/1 $font-ui;
+    color: var(--tone);
+    font-variant-numeric: tabular-nums;
   }
 
-  &__live {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: $accent;
-    animation: pulse 1.4s ease-in-out infinite;
+  &__name {
+    font: 500 #{$text-sm}/1.3 $font-ui;
   }
-}
 
-@keyframes pulse {
-  50% {
-    opacity: 0.3;
+  &__vs {
+    font: 400 #{$text-xs}/1.3 $font-ui;
+    color: $text-tertiary;
   }
 }

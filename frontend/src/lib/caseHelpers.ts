@@ -27,13 +27,13 @@ export function outcomeLabel(outcome: SimOutcome | null): string {
   ]
 }
 
-export const INSIGHT_KINDS: { kind: InsightKind; title: string; lede: string }[] = [
-  { kind: 'works', title: 'What works', lede: 'Moves that shifted the other side.' },
-  { kind: 'counter_argument', title: 'Objections to expect', lede: 'What they kept coming back to.' },
-  { kind: 'leverage', title: 'Your leverage', lede: 'What you hold that matters more than it looks.' },
-  { kind: 'risk', title: 'Risks', lede: 'Traps, backfires and lines under pressure.' },
-  { kind: 'find_out', title: 'Find out first', lede: 'Answers that would change the picture.' },
-]
+export const INSIGHT_KIND: Record<InsightKind, string> = {
+  works: 'Works',
+  counter_argument: 'Objection',
+  leverage: 'Leverage',
+  risk: 'Risk',
+  find_out: 'Find out',
+}
 
 export const FACT_STATUS: Record<FactStatus, { label: string; tone: 'good' | 'neutral' | 'warn' | 'bad' }> = {
   established: { label: 'Confirmed', tone: 'good' },
@@ -52,4 +52,12 @@ export function leaningText(c: Case, leaning: number): string {
   if (Math.abs(towardYou) < 0.2) return 'Neutral'
   const strength = Math.abs(towardYou) > 0.6 ? 'Strongly with' : 'Leans toward'
   return towardYou > 0 ? `${strength} you` : `${strength} them`
+}
+
+/** How a simulation ended, for coloring rings and squares. */
+export function outcomeTone(e: Experiment): 'deal' | 'walk' | 'none' | 'error' | 'live' | 'idle' {
+  if (e.status === 'error') return 'error'
+  if (e.status === 'running') return 'live'
+  if (e.status !== 'complete' || !e.outcome) return 'idle'
+  return e.outcome.end_reason === 'agreement' ? 'deal' : e.outcome.end_reason === 'walk_away' ? 'walk' : 'none'
 }

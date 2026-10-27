@@ -1,34 +1,39 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { api } from '../../api/client'
 import type { Insight } from '../../api/caseTypes'
-import { INSIGHT_KINDS } from '../../lib/caseHelpers'
+import { INSIGHT_KIND, outcomeTone } from '../../lib/caseHelpers'
+import { cx } from '../../lib/cx'
 import { useCaseContext } from '../../state/CaseContext'
-import { ConfidenceBadge } from '../ConfidenceBadge/ConfidenceBadge'
-import { Disclosure } from '../Disclosure/Disclosure'
+import { ConfidenceMeter } from '../ConfidenceMeter/ConfidenceMeter'
 import { SimGrid } from '../SimGrid/SimGrid'
 import { SourceChip } from '../SourceChip/SourceChip'
 import styles from './ExploreResults.module.scss'
 
-function InsightCard({ insight }: { insight: Insight }) {
+const SHOWN = 5
+
+function InsightRow({ insight }: { insight: Insight }) {
+  const [open, setOpen] = useState(false)
   return (
-    <li className={styles['explore-results__insight']}>
-      <div className={styles['explore-results__insight-head']}>
-        <p className={styles['explore-results__statement']}>{insight.statement}</p>
-        <ConfidenceBadge confidence={insight.confidence} />
+    <li className={cx(styles.results__insight, open && styles['results__insight--open'])}>
+      <div className={styles['results__insight-head']} onClick={() => setOpen((v) => !v)}>
+        <span className={cx(styles.results__kind, styles[`results__kind--${insight.kind}`])}>{INSIGHT_KIND[insight.kind]}</span>
+        <button type="button" className={styles.results__statement} aria-expanded={open}>
+          {insight.statement}
+        </button>
+        <ConfidenceMeter confidence={insight.confidence} />
       </div>
-      {insight.detail && <p className={styles['explore-results__detail']}>{insight.detail}</p>}
-      {(insight.citations.length > 0 || insight.supporting.length > 0) && (
-        <div className={styles['explore-results__chips']}>
-          {insight.citations.map((c, i) => (
-            <SourceChip key={`c${i}`} source={c} />
-          ))}
-          {insight.supporting.slice(0, 3).map((id) => (
-            <SourceChip
-              key={id}
-              source={{ type: 'sim', experiment_id: id, doc_id: null, quote: null, verified: true, round: null }}
-            />
-          ))}
+      {open && (
+        <div className={styles.results__detail}>
+          {insight.detail && <p>{insight.detail}</p>}
+          <div className={styles.results__chips}>
+            {insight.citations.map((c, i) => (
+              <SourceChip key={`c${i}`} source={c} />
+            ))}
+            {insight.supporting.slice(0, 3).map((id) => (
+              <SourceChip key={id} source={{ type: 'sim', experiment_id: id, doc_id: null, quote: null, verified: true, round: null }} />
+            ))}
+          </div>
         </div>
       )}
     </li>
@@ -37,93 +42,94 @@ function InsightCard({ insight }: { insight: Insight }) {
 
 export function ExploreResults() {
   const { data, refresh } = useCaseContext()
+  const navigate = useNavigate()
   const synthesis = data.synthesis!
-  const [retrying, setRetrying] = useState(false)
+  const [showAll, setShowAll] = useState(false)
+  const [showSims, setShowSims] = useState(false)
+  const [busy, setBusy] = useState(false)
   const designed = data.experiments.filter((e) => data.strategies.find((s) => s.id === e.strategy_id)?.source === 'designer')
   const finished = designed.filter((e) => e.status === 'complete')
-  const deals = finished.filter((e) => e.outcome?.end_reason === 'agreement').length
-  const walkouts = finished.filter((e) => e.outcome?.end_reason === 'walk_away').length
-  const learnFailed = data.quiz_status === 'error' || data.graph_status === 'error'
+  const count = (tone: string) => finished.filter((e) => outcomeTone(e) === tone).length
+  const insights = showAll ? synthesis.insights : synthesis.insights.slice(0, SHOWN)
+  const revisiting = data.stage !== 'explore'
+
+  const next = async () => {
+    setBusy(true)
+    try {
+      if (data.quiz_status === 'error' || data.graph_status === 'error') {
+        await api.prepare(data.id)
+        refresh()
+      } else {
+        await api.advance(data.id)
+        // Wait for the new stage locally, or the route guard sends us straight back.
+        await refresh()
+        navigate(`/cases/${data.id}/learn`)
+      }
+    } finally {
+      setBusy(false)
+    }
+  }
 
   return (
-    <div className={styles['explore-results']}>
-      <p className={styles['explore-results__eyebrow']}>What the simulations say</p>
-      <h1 className={styles['explore-results__headline']}>{synthesis.headline}</h1>
-      <p className={styles['explore-results__stats']}>
-        {finished.length} simulations · {deals} {deals === 1 ? 'deal' : 'deals'} · {walkouts}{' '}
-        {walkouts === 1 ? 'walkout' : 'walkouts'}
-      </p>
+    <div className={styles.results}>
+      <h1 className={styles.results__headline}>{synthesis.headline}</h1>
 
-      {INSIGHT_KINDS.map(({ kind, title, lede }) => {
-        const items = synthesis.insights.filter((i) => i.kind === kind)
-        if (!items.length) return null
-        return (
-          <section key={kind} className={styles['explore-results__group']}>
-            <h2 className={styles['explore-results__group-title']}>{title}</h2>
-            <p className={styles['explore-results__group-lede']}>{lede}</p>
-            <ul className={styles['explore-results__insights']}>
-              {items.map((i) => (
-                <InsightCard key={i.id} insight={i} />
-              ))}
-            </ul>
-          </section>
-        )
-      })}
-
-      <div className={styles['explore-results__more']}>
-        <Disclosure title="How each approach fared" meta={`${synthesis.strategies.length} strategies`}>
-          <ul className={styles['explore-results__strategies']}>
-            {synthesis.strategies.map((s) => {
-              const strategy = data.strategies.find((x) => x.id === s.strategy_id)
-              return (
-                <li key={s.strategy_id}>
-                  <span className={styles['explore-results__strategy-name']}>{strategy?.name}</span>
-                  <span className={styles['explore-results__strategy-score']}>
-                    {s.deals} of {s.total} deals
-                  </span>
-                  <span className={styles['explore-results__strategy-take']}>{s.takeaway || strategy?.summary}</span>
-                </li>
-              )
-            })}
-          </ul>
-        </Disclosure>
-        <Disclosure title="Who they might be" meta={`${data.profiles.length} guesses`}>
-          <ul className={styles['explore-results__strategies']}>
-            {data.profiles.map((p) => (
-              <li key={p.id}>
-                <span className={styles['explore-results__strategy-name']}>{p.label}</span>
-                <span className={styles['explore-results__strategy-score']}>{p.plausibility} plausibility</span>
-                <span className={styles['explore-results__strategy-take']}>{p.summary}</span>
-              </li>
-            ))}
-          </ul>
-        </Disclosure>
-        <Disclosure title="All simulations" meta={`${designed.length}`}>
+      <button type="button" className={styles.results__outcomes} onClick={() => setShowSims((v) => !v)} aria-expanded={showSims}>
+        <span className={styles.results__squares} aria-hidden="true">
+          {designed.map((e) => (
+            <span key={e.id} className={cx(styles.results__square, styles[`results__square--${outcomeTone(e)}`])} />
+          ))}
+        </span>
+        <span className={styles.results__tally}>
+          {count('deal')} deals · {count('walk')} walkouts · {count('none')} no deal
+        </span>
+      </button>
+      {showSims && (
+        <div className={styles.results__sims}>
           <SimGrid experiments={designed} />
-        </Disclosure>
-      </div>
+        </div>
+      )}
 
-      <footer className={styles['explore-results__footer']}>
-        {learnFailed ? (
-          <button
-            type="button"
-            className={styles['explore-results__next']}
-            disabled={retrying}
-            onClick={async () => {
-              setRetrying(true)
-              await api.prepare(data.id).catch(() => undefined)
-              refresh()
-              setRetrying(false)
-            }}
-          >
-            Prepare the quiz and map again
+      <ul className={styles.results__insights}>
+        {insights.map((i) => (
+          <InsightRow key={i.id} insight={i} />
+        ))}
+      </ul>
+      {synthesis.insights.length > SHOWN && (
+        <button type="button" className={styles.results__more} onClick={() => setShowAll((v) => !v)}>
+          {showAll ? 'Show fewer' : `Show ${synthesis.insights.length - SHOWN} more`}
+        </button>
+      )}
+
+      <h2 className={styles.results__section}>Strategies</h2>
+      <ul className={styles.results__strategies}>
+        {synthesis.strategies.map((s) => {
+          const strategy = data.strategies.find((x) => x.id === s.strategy_id)
+          return (
+            <li key={s.strategy_id} title={s.takeaway || strategy?.summary}>
+              <span className={styles['results__strategy-name']}>{strategy?.name}</span>
+              <span className={styles['results__strategy-bar']} aria-hidden="true">
+                <span style={{ width: `${s.total ? (s.deals / s.total) * 100 : 0}%` }} />
+              </span>
+              <span className={styles['results__strategy-score']}>
+                {s.deals}/{s.total}
+              </span>
+            </li>
+          )
+        })}
+      </ul>
+
+      {!revisiting && (
+        <footer className={styles.results__footer}>
+          <button type="button" className={styles.results__next} disabled={busy || data.quiz_status === 'working' || data.quiz_status === 'pending'} onClick={next}>
+            {data.quiz_status === 'error' || data.graph_status === 'error'
+              ? 'Retry preparing the quiz'
+              : data.quiz_status === 'ready'
+                ? 'Continue to quiz'
+                : 'Preparing quiz…'}
           </button>
-        ) : (
-          <Link className={styles['explore-results__next']} to={`/cases/${data.id}/learn`}>
-            Take the quiz
-          </Link>
-        )}
-      </footer>
+        </footer>
+      )}
     </div>
   )
 }
