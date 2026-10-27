@@ -6,6 +6,7 @@ the network (or the API key).
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
@@ -13,7 +14,16 @@ from typing import Any, Protocol, TypeVar
 
 import functools
 
-from anthropic import AsyncAnthropic, AsyncAnthropicBedrock, AuthenticationError, PermissionDeniedError
+import httpx
+from anthropic import (
+    APIConnectionError,
+    APITimeoutError,
+    AsyncAnthropic,
+    AsyncAnthropicBedrock,
+    AuthenticationError,
+    InternalServerError,
+    PermissionDeniedError,
+)
 from pydantic import BaseModel
 
 from . import config
@@ -91,6 +101,31 @@ def _check_refusal(message: Any, what: str) -> None:
         raise LLMRefusalError(f"The {what} declined to respond ({explanation}).")
 
 
+# A call that sends nothing for this long is treated as stalled and retried, instead of
+# waiting out the SDK's 10-minute default (a stall once took out half a batch).
+CALL_TIMEOUT = httpx.Timeout(180.0, connect=10.0)
+TRANSIENT_RETRIES = 2
+TRANSIENT_ERRORS = (APITimeoutError, APIConnectionError, InternalServerError)
+
+
+def _retry_transient(fn: Any) -> Any:
+    """Retry timeouts, dropped connections and 5xx/overloaded responses, with backoff."""
+
+    @functools.wraps(fn)
+    async def wrapper(*args: Any, **kwargs: Any) -> Any:
+        for attempt in range(TRANSIENT_RETRIES + 1):
+            try:
+                return await fn(*args, **kwargs)
+            except TRANSIENT_ERRORS as exc:
+                if attempt == TRANSIENT_RETRIES:
+                    raise
+                logger.warning("%s failed (%s); retrying", fn.__name__, exc.__class__.__name__)
+                await asyncio.sleep(2 * 3**attempt)
+        raise AssertionError("unreachable")
+
+    return wrapper
+
+
 def _friendly_auth_errors(fn: Any) -> Any:
     @functools.wraps(fn)
     async def wrapper(*args: Any, **kwargs: Any) -> Any:
@@ -119,7 +154,9 @@ class HarvardBedrockClient(AsyncAnthropicBedrock):
     """
 
     def __init__(self, api_key: str, base_url: str) -> None:
-        super().__init__(aws_region="us-east-1", base_url=base_url, default_headers={"x-api-key": api_key})
+        super().__init__(
+            aws_region="us-east-1", base_url=base_url, default_headers={"x-api-key": api_key}, timeout=CALL_TIMEOUT
+        )
 
     async def _prepare_request(self, request: Any) -> None:
         return None  # Skip AWS signing; x-api-key is already in the default headers.
@@ -137,6 +174,7 @@ class AnthropicLLM:
         self._server_fallbacks = server_fallbacks
 
     @_friendly_auth_errors
+    @_retry_transient
     async def negotiator_turn(self, system: str, messages: list[dict[str, Any]], on_text: TextCallback) -> TurnResult:
         async with self._client.messages.stream(
             model=config.NEGOTIATOR_MODEL,
@@ -178,6 +216,7 @@ class AnthropicLLM:
         return TurnResult(text=text, action=action, usage=usage, thinking=thinking)
 
     @_friendly_auth_errors
+    @_retry_transient
     async def debrief(self, system: str, messages: list[dict[str, Any]]) -> tuple[NegotiatorDebrief, CallUsage]:
         response = await self._client.messages.parse(
             model=config.NEGOTIATOR_MODEL,
@@ -194,6 +233,7 @@ class AnthropicLLM:
         return response.parsed_output, _usage(response.model, response.usage, config.NEGOTIATOR_MODEL)
 
     @_friendly_auth_errors
+    @_retry_transient
     async def observe(self, system: str, user_message: str) -> tuple[ObserverAnalysis, CallUsage]:
         params: dict[str, Any] = dict(
             model=config.OBSERVER_MODEL,
@@ -217,6 +257,7 @@ class AnthropicLLM:
         return final.parsed_output, _usage(final.model, final.usage, config.OBSERVER_MODEL)
 
     @_friendly_auth_errors
+    @_retry_transient
     async def structured(
         self, system: str, user_message: str, output_format: type[T], *, max_tokens: int, effort: str
     ) -> tuple[T, CallUsage]:
@@ -248,4 +289,4 @@ def default_llm() -> AnthropicLLM:
         return AnthropicLLM(
             HarvardBedrockClient(key, config.HARVARD_BASE_URL), server_fallbacks=False
         )
-    return AnthropicLLM(AsyncAnthropic(api_key=key), server_fallbacks=True)
+    return AnthropicLLM(AsyncAnthropic(api_key=key, timeout=CALL_TIMEOUT), server_fallbacks=True)
