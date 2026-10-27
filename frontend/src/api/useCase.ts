@@ -58,9 +58,7 @@ export function useCase(caseId: string | undefined): CaseView {
     if (!caseId) return
     activeId.current = caseId
     void fetchNow()
-    const source = new EventSource(api.caseEventsUrl(caseId))
-    source.onmessage = (message) => {
-      const event = JSON.parse(message.data) as CaseEvent
+    const unsubscribe = api.subscribeCase(caseId, (event: CaseEvent) => {
       if (event.type === 'sim_progress') {
         setData((current) => ({
           ...current,
@@ -73,9 +71,9 @@ export function useCase(caseId: string | undefined): CaseView {
       if (event.type === 'warning')
         setWarnings((w) => ({ id: caseId, list: w.id === caseId ? [...w.list, event.message] : [event.message] }))
       scheduleFetch()
-    }
+    })
     return () => {
-      source.close()
+      unsubscribe()
       if (timer.current !== null) window.clearTimeout(timer.current)
       timer.current = null
     }
