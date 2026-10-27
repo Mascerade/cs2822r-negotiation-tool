@@ -256,6 +256,7 @@ Rules:
 - Say how the documents relate to each insight and cite verbatim quotes when they back it. Use the document ids from the case materials.
 - Do not output any confidence numbers; they are computed from your labels.
 - Write one takeaway per strategy.
+- Never write experiment ids (e1, e2, ...) in any text field; sources are linked separately. Say "in most runs" or name the strategy instead.
 
 Write tight: short plain words, no filler, no hedging. Respect every word limit in the output schema; the user reads this on a phone between meetings."""
 
@@ -280,6 +281,7 @@ Rules:
 - Make wrong options plausible. Never make the answer guessable from the wording.
 - The explanation is one sentence: why the answer is right, and what to do with it at the table.
 - Give at least one source per question: a document (verbatim quote with its id) or a simulation (experiment id and round).
+- Never write experiment ids (e1, e2, ...) in any text field; sources are linked separately. Say "in most runs" or name the strategy instead.
 
 Write tight: short plain words, no filler, no hedging. Respect every word limit in the output schema; the user reads this on a phone between meetings."""
 
@@ -360,6 +362,7 @@ You get the current map (nodes with ids, how they lean and how big they are) and
 - sim_labels: for each simulation, whether it supports the claim that this strategy improves the user's outcome.
 - doc_relation and verbatim citations if the documents bear on it.
 Do not output confidence numbers.
+- Never write experiment ids (e1, e2, ...) in any text field; sources are linked separately. Say "in most runs" or name the strategy instead.
 
 Write tight: short plain words, no filler, no hedging. Respect every word limit in the output schema; the user reads this on a phone between meetings."""
 
