@@ -56,3 +56,10 @@ def test_auth_errors_are_not_retried():
     with pytest.raises(AuthenticationError):
         asyncio.run(denied())
     assert calls["n"] == 1
+
+
+@pytest.mark.parametrize("provider", ["anthropic", "harvard"])
+def test_real_clients_construct(monkeypatch, provider):
+    monkeypatch.setattr(llm.config, "PROVIDER", provider)
+    monkeypatch.setattr(llm.config, "load_api_key", lambda: "sk-ant-test")
+    assert isinstance(llm.default_llm(), llm.AnthropicLLM)

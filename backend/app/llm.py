@@ -14,7 +14,6 @@ from typing import Any, Protocol, TypeVar
 
 import functools
 
-import httpx
 from anthropic import (
     APIConnectionError,
     APITimeoutError,
@@ -103,7 +102,7 @@ def _check_refusal(message: Any, what: str) -> None:
 
 # A call that sends nothing for this long is treated as stalled and retried, instead of
 # waiting out the SDK's 10-minute default (a stall once took out half a batch).
-CALL_TIMEOUT = httpx.Timeout(180.0, connect=10.0)
+CALL_TIMEOUT = 180.0  # seconds; a plain number, since the SDK rejects httpx Timeout objects
 TRANSIENT_RETRIES = 2
 TRANSIENT_ERRORS = (APITimeoutError, APIConnectionError, InternalServerError)
 
