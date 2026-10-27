@@ -61,4 +61,4 @@ def test_bands():
 
 def test_explanation_is_plain_words():
     text = _score(6, 8, 4, relation="supported", cited=True).explanation
-    assert "6 of 8" in text and "back it directly" in text
+    assert "6 of 8" in text and "Backed by your documents" in text

@@ -53,7 +53,7 @@ def compute(
             profiles_total=profiles_total,
             doc_evidence=0.0,
             early_read=early_read,
-            explanation="Your materials contradict this, so treat it with suspicion.",
+            explanation="Your documents say otherwise.",
         )
 
     e_doc = doc_evidence(relation, has_verified_citation)
@@ -67,18 +67,15 @@ def compute(
 
     parts = []
     if n:
-        parts.append(
-            f"Held in {k} of {n} simulations where it came up, across {profiles_covered} of "
-            f"{profiles_total} guesses about the counterpart."
-        )
+        parts.append(f"Held in {k} of {n} runs, across {profiles_covered} of {profiles_total} versions of them.")
     else:
-        parts.append("No simulation tested this directly.")
+        parts.append("Not tested in a run.")
     if e_doc == DOC_SUPPORTED:
-        parts.append("Your materials back it directly.")
+        parts.append("Backed by your documents.")
     elif e_doc == DOC_PREMISE:
-        parts.append("Your materials back its premise.")
+        parts.append("Premise backed by your documents.")
     if early_read:
-        parts.append("Early read: more simulations may change this.")
+        parts.append("Early read.")
 
     return Confidence(
         score=score,

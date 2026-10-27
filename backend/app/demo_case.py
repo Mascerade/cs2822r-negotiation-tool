@@ -303,7 +303,7 @@ def matcher(_system: str, prompt: str) -> MatchOut:
         same_core_moves=reuse,
         rationale="(Demo) " + ("Matches an experiment already run." if reuse else "Nothing like this has been run yet."),
         strategy=StrategyOut(
-            name=idea[:40] or "Your idea",
+            name=" ".join(idea.split()[:5]) or "Your idea",
             summary=f"(Demo) {idea}",
             moves=["Put the idea on the table", "Ask what it would take", "Trade for what you need"],
             hypothesis="(Demo) Whether this idea improves your outcome.",
