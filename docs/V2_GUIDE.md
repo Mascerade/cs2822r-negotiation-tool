@@ -81,7 +81,7 @@ The UI shows five bars; tap for the reason. Worked examples are in `VISION.md` a
 | `POST .../advance` | Next step (gated) |
 | `POST .../quiz/answers` | Answer (Learn and later) |
 | `POST .../strategies`, `.../strategies/{tid}/stop` | Test a move (Strategize only) |
-| `POST .../retry`, `.../prepare` | Recover from errors |
+| `POST .../retry`, `.../prepare`, `.../explore/retry-failed` | Recover from errors; rerun only failed simulations |
 | `/api/runs/{id}` (+ events, pause, resume, stop, notes) | One simulation |
 
 ## Verification
@@ -91,9 +91,19 @@ The UI shows five bars; tap for the reason. Worked examples are in `VISION.md` a
 - **Browser:** the full flow was walked in demo mode at desktop and phone widths.
 - **Dev note:** run uvicorn with `--timeout-graceful-shutdown 2`, or `--reload` hangs on open event streams.
 
+## First real run
+
+The Border Authority packet (28 documents) on the Anthropic API:
+
+- **Cost:** $3.05 in total. The full run was $1.78, and $1.27 went to rerunning 4 simulations.
+- **Results:** 25 facts, all with verified quotes. Outcomes were 5 deals and 3 no-deals.
+- **What it exposed, all fixed:**
+  - API calls stalling for 10 minutes. Calls now time out after 3 minutes and retry, and a "Retry failed" action reruns only the failed simulations.
+  - A counterpart-labeled document hidden from your own agent. The other side's documents are now visible to both agents.
+  - The host's `ANTHROPIC_BASE_URL` hijacking requests.
+
 ## Open
 
-- **No real API run yet** (no key on this machine). The first run on the reference case costs about $1 to $1.50; after it, tune the prompts.
 - **New Sonnet calls untested on the Harvard gateway.** They use the same pattern as the v1 observer, which was tested there.
 - **Single user, local.** A restart interrupts work in progress; the app detects it and offers retry.
 - **Voice input** depends on browser support. No dark mode.

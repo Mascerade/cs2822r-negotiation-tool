@@ -1,6 +1,6 @@
 # NegotiAItor v2: product vision
 
-This document defines what we are building. `IMPLEMENTATION_PLAN.md` says how and in what order. `PLAN.md` is the original v1 brief and is superseded by this file where they disagree.
+This document defines what we are building; `docs/V2_GUIDE.md` describes what was built. `PLAN.md` is the original v1 brief and is superseded by this file where they disagree.
 
 ## The one-sentence product
 
