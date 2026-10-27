@@ -50,7 +50,7 @@ Check your remaining monthly budget with `curl -H "x-api-key: $KEY" https://apis
 
 ## Cost
 
-The app shows an estimate before you explore (adjustable under "Adjust") and a running total in the top bar. With the default settings (8 simulations, up to 6 rounds), exploring a 28-document packet cost about $1.80 on the Anthropic API (roughly $0.20 per simulation). Each new strategy test runs up to 6 more simulations. Prices are in `backend/app/config.py`; the estimate is in `backend/app/experiments.py`.
+The app shows an estimate before you explore (adjustable under "Adjust") and a running total in the top bar. With the default settings (8 simulations, up to 6 rounds), exploring a 28-document packet costs about $2.20 on the Anthropic API (roughly $0.60 plus $0.20 per simulation). A strategy test costs about $0.70 for the early read (3 simulations) and $1.30 for all 6. Prices are in `backend/app/config.py`; the estimate is in `backend/app/experiments.py`.
 
 ## Tests
 

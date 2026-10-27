@@ -7,7 +7,7 @@ NegotiAItor helps someone prepare for a real two-party negotiation in three step
 - **Never read `api-key.json`** (no `cat`, Read, grep, or printing its contents or the key). Code may load it through `config.load_api_key()`. When a script needs the key, go through that function and never print the value.
 - `negotiation-docs/` holds case materials that may not be ours to share. Don't commit them.
 - Lean toward asking the user questions when a decision is theirs to make.
-- Any run against the real API costs money (exploring the 28-document reference case cost about $1.80; a strategy test runs up to six more simulations, about $1.10). Say so before starting one, and prefer the fake LLM or demo mode.
+- Any run against the real API costs money (on the 28-document reference case: exploring with 8 simulations is about $2.20, roughly $0.60 plus $0.20 per simulation; a strategy test is about $0.70 for the early read and $1.30 for all six). Say so before starting one, and prefer the fake LLM or demo mode.
 
 ## Commands
 
