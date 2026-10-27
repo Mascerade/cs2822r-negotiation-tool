@@ -13,10 +13,16 @@ html {
 
 body {
   margin: 0;
-  background: $paper;
-  color: $ink;
+  background: $bg;
+  color: $text;
   font: 400 #{$text-md}/1.5 $font-ui;
+  letter-spacing: -0.005em;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: $accent-tint;
 }
 
 h1,
