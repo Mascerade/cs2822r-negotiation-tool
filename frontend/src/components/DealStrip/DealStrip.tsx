@@ -10,33 +10,21 @@ interface Props {
 
 const pct = (v: number) => `${Math.max(0, Math.min(1, v)) * 100}%`
 
-/** Where the deal is likely to land, between your ideal (left) and theirs (right). */
+/** Where a deal is likely to land, between your ideal (left) and theirs (right). */
 export function DealStrip({ deal, predicted, predictedLabel }: Props) {
   const [lo, hi] = deal.counterpart_band
   return (
     <div className={styles['deal-strip']}>
-      <div className={styles['deal-strip__ends']}>
-        <span>Your ideal</span>
-        <span>Their ideal</span>
-      </div>
+      <span className={styles['deal-strip__end']}>You</span>
       <div className={styles['deal-strip__track']}>
-        <span className={styles['deal-strip__band']} style={{ left: pct(lo), width: pct(hi - lo) }} title={deal.counterpart_band_label} />
-        <span className={styles['deal-strip__walkaway']} style={{ left: pct(deal.user_walkaway) }} title={deal.user_walkaway_label} />
+        <span className={styles['deal-strip__band']} style={{ left: pct(lo), width: pct(hi - lo) }} title={`Their likely walk-away: ${deal.counterpart_band_label}`} />
+        <span className={styles['deal-strip__walkaway']} style={{ left: pct(deal.user_walkaway) }} title={`Your walk-away: ${deal.user_walkaway_label}`} />
         <span className={styles['deal-strip__dot']} style={{ left: pct(predicted) }} />
-      </div>
-      <div className={styles['deal-strip__labels']}>
-        <span className={styles['deal-strip__label']} style={{ left: pct(Math.min(0.75, Math.max(0.25, predicted))) }}>
-          <strong>Likely deal</strong> {predictedLabel}
+        <span className={styles['deal-strip__label']} style={{ left: pct(Math.min(0.8, Math.max(0.2, predicted))) }}>
+          {predictedLabel}
         </span>
       </div>
-      <div className={styles['deal-strip__legend']}>
-        <span>
-          <i className={styles['deal-strip__key-walk']} /> Your walk-away: {deal.user_walkaway_label}
-        </span>
-        <span>
-          <i className={styles['deal-strip__key-band']} /> Their likely walk-away: {deal.counterpart_band_label}
-        </span>
-      </div>
+      <span className={styles['deal-strip__end']}>Them</span>
     </div>
   )
 }

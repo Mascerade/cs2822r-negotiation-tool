@@ -3,31 +3,21 @@
 
 .strategize {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
-  gap: $space-5;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: $space-6;
   max-width: 1280px;
   margin: 0 auto;
-  padding: $space-5 $space-5 $space-8;
+  padding: $space-6 $space-5 $space-8;
 
   @media (max-width: $bp-lg) {
     grid-template-columns: minmax(0, 1fr);
   }
 
   @media (max-width: $bp-md) {
-    padding: $space-3 $space-3 $space-8;
+    padding: $space-4 $space-3 $space-8;
   }
 
-  &__center {
-    @include page;
-    text-align: center;
-  }
-
-  &__map-card {
-    @include card;
-    padding: $space-5;
-  }
-
-  &__map-head {
+  &__head {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -37,27 +27,29 @@
   }
 
   &__title {
-    font: 600 #{$text-lg}/1.3 $font-display;
-    letter-spacing: -0.01em;
+    @include title;
+    font-size: $text-xl;
   }
 
   &__toggle {
     display: inline-flex;
     padding: 2px;
     border-radius: $radius-md;
-    background: rgba(118, 118, 128, 0.12);
+    background: $surface-sunk;
   }
 
   &__toggle-item {
-    padding: 0.3rem 0.8rem;
+    padding: 0.35rem 0.85rem;
     border: 0;
     border-radius: 8px;
     background: transparent;
     font: 500 #{$text-sm}/1.3 $font-ui;
+    color: $text-secondary;
     cursor: pointer;
 
     &--on {
       background: $surface;
+      color: $text;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
     }
 
@@ -69,20 +61,18 @@
   &__legend {
     display: flex;
     flex-wrap: wrap;
-    gap: $space-1 $space-4;
-    margin-top: $space-4;
-    padding-top: $space-3;
-    border-top: 1px solid $hairline;
+    align-items: center;
+    gap: 6px;
     font: 400 #{$text-xs}/1.4 $font-ui;
     color: $text-tertiary;
+
   }
 
-  &__swatch {
+  &__dot {
     display: inline-block;
-    width: 10px;
-    height: 10px;
-    margin-right: 4px;
-    vertical-align: -1px;
+    width: 8px;
+    height: 8px;
+    margin-left: 4px;
     border-radius: 50%;
     background: $neutral-node;
 
@@ -95,37 +85,61 @@
     }
   }
 
-  &__dash {
-    display: inline-block;
-    width: 18px;
-    margin-right: 4px;
-    vertical-align: middle;
-    border-top: 1.5px dashed $text-tertiary;
-  }
-
   &__composer {
     display: flex;
-    align-items: flex-end;
-    gap: $space-2;
-    margin-top: $space-4;
+    align-items: center;
+    gap: 4px;
+    margin-top: $space-6;
+    padding: 6px 6px 6px $space-5;
+    border-radius: $radius-pill;
+    background: $surface-sunk;
+    transition: box-shadow 150ms $ease;
 
-    @media (max-width: $bp-md) {
-      flex-direction: column;
-      align-items: stretch;
+    &:focus-within {
+      box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.25);
     }
   }
 
   &__input {
-    @include field;
-    resize: vertical;
-    min-height: 3rem;
-    border-radius: $radius-lg;
-    padding: $space-3 $space-4;
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    font: 400 #{$text-lg}/1.4 $font-ui;
+    color: $text;
+    outline: none;
+
+    &::placeholder {
+      color: $text-tertiary;
+    }
   }
 
-  &__primary {
-    @include button-primary;
-    @include button-large;
+  &__send {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: $primary;
+    color: #fff;
+    cursor: pointer;
+    flex-shrink: 0;
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    &:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
   }
 
   &__suggestions {
@@ -133,30 +147,35 @@
     flex-wrap: wrap;
     gap: $space-2;
     margin-top: $space-3;
-  }
 
-  &__suggestion {
-    max-width: 100%;
-    padding: 0.35rem 0.8rem;
-    border: 1px solid $hairline;
-    border-radius: $radius-pill;
-    background: $surface;
-    font: 400 #{$text-sm}/1.35 $font-ui;
-    color: $text-secondary;
-    text-align: left;
-    cursor: pointer;
+    button {
+      max-width: 100%;
+      padding: 0.35rem 0.8rem;
+      border: 0;
+      border-radius: $radius-pill;
+      background: transparent;
+      font: 400 #{$text-sm}/1.35 $font-ui;
+      color: $accent;
+      text-align: left;
+      cursor: pointer;
 
-    &:hover {
-      border-color: $accent;
-      color: $text;
+      &:hover {
+        background: $accent-tint;
+      }
     }
   }
 
+  &__error {
+    margin-top: $space-2;
+    color: $danger;
+    font-size: $text-sm;
+  }
+
   &__panel {
+    @include panel;
     align-self: start;
     position: sticky;
-    top: 68px;
-    @include card;
+    top: 72px;
     padding: $space-5;
 
     @media (max-width: $bp-lg) {
@@ -167,61 +186,45 @@
   &__history {
     display: flex;
     flex-wrap: wrap;
-    gap: $space-1;
+    gap: 4px;
     margin-bottom: $space-4;
-    padding-bottom: $space-4;
-    border-bottom: 1px solid $hairline;
-  }
 
-  &__chip {
-    max-width: 100%;
-    padding: 0.25rem 0.7rem;
-    border: 1px solid $hairline;
-    border-radius: $radius-pill;
-    background: $surface;
-    font: 500 #{$text-xs}/1.4 $font-ui;
-    color: $text-secondary;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    cursor: pointer;
+    button {
+      max-width: 100%;
+      padding: 0.25rem 0.65rem;
+      border: 0;
+      border-radius: $radius-pill;
+      background: transparent;
+      font: 500 #{$text-xs}/1.4 $font-ui;
+      color: $text-secondary;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      cursor: pointer;
 
-    &--on {
-      border-color: $text;
-      color: $text;
+      &:hover {
+        background: $surface-hover;
+      }
+
+      &.strategize__history--on {
+        background: $surface;
+        color: $text;
+        box-shadow: $shadow-soft;
+      }
     }
   }
 
-  &__eyebrow {
-    @include eyebrow;
-    margin-bottom: $space-1;
+  &__empty {
+    @include caption;
   }
 
   &__panel-title {
     font: 600 #{$text-lg}/1.3 $font-display;
   }
 
-  &__muted {
-    @include hint;
-  }
-
-  &__intro &__muted {
-    margin-top: $space-2;
-  }
-
   &__note {
-    margin-top: $space-3;
-    padding: $space-2 $space-3;
-    border-radius: $radius-md;
-    background: $accent-tint;
-    font: 400 #{$text-sm}/1.45 $font-ui;
-    color: $you-deep;
-  }
-
-  &__error {
-    margin-top: $space-2;
-    color: $danger;
-    font-size: $text-sm;
+    @include caption;
+    margin-top: $space-1;
   }
 
   &__progress {
@@ -229,9 +232,13 @@
     align-items: center;
     gap: $space-2;
     margin-top: $space-3;
-    padding: $space-3;
-    border-radius: $radius-md;
-    background: $surface-sunk;
+    font: 400 #{$text-sm}/1.4 $font-ui;
+    color: $text-secondary;
+
+    button {
+      margin-left: auto;
+      @include button-quiet;
+    }
   }
 
   &__spinner {
@@ -239,67 +246,79 @@
     height: 14px;
     border-radius: 50%;
     border: 2px solid $hairline-strong;
-    border-top-color: $accent;
+    border-top-color: $text;
     animation: spin 900ms linear infinite;
     flex-shrink: 0;
   }
 
-  &__progress-text {
-    flex: 1;
-    font: 400 #{$text-sm}/1.4 $font-ui;
-  }
-
-  &__quiet {
-    @include button-quiet;
-  }
-
-  &__summary {
+  &__verdict {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
+    justify-content: space-between;
     gap: $space-2;
-    margin-top: $space-4;
-    font: 400 #{$text-md}/1.5 $font-ui;
-  }
-
-  &__section {
     margin-top: $space-5;
   }
 
-  &__section-title {
-    font: 600 #{$text-sm}/1.3 $font-ui;
-    color: $text-secondary;
-    margin-bottom: $space-2;
-  }
+  &__verdict-text {
+    font: 700 #{$text-xl}/1.2 $font-display;
+    letter-spacing: -0.015em;
 
-  &__changes,
-  &__quotes {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: $space-3;
+    &--better {
+      color: $success;
+    }
 
-    li {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: $space-1;
+    &--worse {
+      color: $danger;
+    }
+
+    &--same {
+      color: $text-secondary;
     }
   }
 
-  &__badge {
-    @include pill(#fff, $text);
+  &__deals {
+    @include caption;
+    margin-top: $space-1;
   }
 
-  &__quotes q {
-    font: 400 #{$text-md}/1.5 $font-ui;
-    font-style: italic;
+  &__changes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: $space-4 0 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      @include pill(#fff, $text);
+      font-size: $text-sm;
+      padding: 0.25rem 0.7rem;
+      cursor: help;
+    }
   }
 
-  &__outcome {
-    font: 400 #{$text-md}/1.5 $font-ui;
+  &__quotes {
+    margin-top: $space-5;
+
+    h3 {
+      @include eyebrow;
+      margin-bottom: $space-2;
+    }
+
+    figure {
+      margin: 0 0 $space-3;
+    }
+
+    blockquote {
+      margin: 0 0 $space-1;
+      font: 400 #{$text-md}/1.5 $font-ui;
+      font-style: italic;
+    }
+
+    > button {
+      @include button-quiet;
+      padding-left: 0;
+    }
   }
 }
 
