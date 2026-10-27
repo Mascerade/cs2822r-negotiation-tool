@@ -77,6 +77,14 @@ export function DropCanvas({ busy, onFiles }: Props) {
         <button type="button" disabled={busy} onClick={() => folderInput.current?.click()}>
           Browse folder
         </button>
+        {import.meta.env.VITE_MOCK === '1' && (
+          <>
+            <span aria-hidden="true">·</span>
+            <button type="button" disabled={busy} onClick={() => onFiles([])}>
+              Use the demo case
+            </button>
+          </>
+        )}
       </p>
       <input ref={fileInput} type="file" multiple accept=".pdf,.docx,.txt,.md" hidden onChange={() => pick(fileInput.current)} />
       <input ref={folderInput} type="file" multiple hidden onChange={() => pick(folderInput.current)} {...{ webkitdirectory: '' }} />

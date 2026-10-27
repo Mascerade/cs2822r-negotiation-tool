@@ -51,6 +51,14 @@
     flex: 1;
   }
 
+  &__demo {
+    padding: 0.15rem 0.6rem;
+    border-radius: $radius-pill;
+    background: $warning-tint;
+    color: $warning;
+    font: 600 #{$text-xs}/1.4 $font-ui;
+  }
+
   @media (max-width: $bp-md) {
     &__bar {
       grid-template-columns: auto 1fr auto;

@@ -3,6 +3,7 @@ import { api } from '../../api/client'
 import type { StrategyTest } from '../../api/caseTypes'
 import { cx } from '../../lib/cx'
 import { useTween } from '../../lib/useTween'
+import { mockMove } from '../../mock/hint'
 import { useCaseContext } from '../../state/CaseContext'
 import { ConfidenceMeter } from '../ConfidenceMeter/ConfidenceMeter'
 import { DealStrip } from '../DealStrip/DealStrip'
@@ -113,10 +114,12 @@ export function StrategizeStep() {
   const graph = data.graph
   const predicted = prediction ? graph.deal.predicted + (prediction.after.deal.predicted - graph.deal.predicted) * t : graph.deal.predicted
   const predictedLabel = prediction && t > 0.5 ? prediction.after.deal.predicted_label : graph.deal.predicted_label
-  const suggestions = (data.synthesis?.insights ?? [])
-    .filter((i) => i.kind === 'works' || i.kind === 'leverage')
-    .slice(0, 2)
-    .map((i) => i.statement)
+  // In demo mode the recorded move comes first, so one click fills it in.
+  const demoMove = mockMove()
+  const suggestions = [
+    ...(demoMove ? [demoMove] : []),
+    ...(data.synthesis?.insights ?? []).filter((i) => i.kind === 'works' || i.kind === 'leverage').map((i) => i.statement),
+  ].slice(0, 2)
 
   const submit = async (value = text) => {
     if (!value.trim() || running) return
@@ -175,6 +178,9 @@ export function StrategizeStep() {
             value={text}
             placeholder="Try a move…"
             onChange={(e) => setText(e.target.value)}
+            onFocus={() => {
+              if (demoMove && !text && !running) setText(demoMove)
+            }}
             aria-label="A strategy to test"
           />
           <button type="submit" className={styles.strategize__send} disabled={!text.trim() || running || submitting} aria-label="Test it">
