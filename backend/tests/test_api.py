@@ -8,6 +8,7 @@ import docx
 import pytest
 from fastapi.testclient import TestClient
 
+from app.case_store import CaseStore
 from app.main import create_app
 from app.storage import RunStore
 
@@ -17,7 +18,7 @@ from .fakes import FakeLLM, ScriptedTurn
 @pytest.fixture
 def client(tmp_path):
     llm = FakeLLM(script=[ScriptedTurn("Offer.", action="propose_final_deal", terms="T"), ScriptedTurn("Deal.", action="accept_deal")])
-    app = create_app(llm_factory=lambda: llm, store=RunStore(tmp_path))
+    app = create_app(llm_factory=lambda: llm, store=RunStore(tmp_path), case_store=CaseStore(tmp_path))
     with TestClient(app) as c:
         yield c
 
@@ -41,27 +42,27 @@ def _wait_complete(client, run_id):
     raise AssertionError("run did not finish")
 
 
-def test_upload_documents(client):
+def test_case_upload_extracts_docx_and_cleans_names(client):
     document = docx.Document()
     document.add_paragraph("Hello from a docx")
     buf = io.BytesIO()
     document.save(buf)
     response = client.post(
-        "/api/documents",
+        "/api/cases",
         files=[
-            ("files", ("Copy of brief.docx", buf.getvalue(), "application/octet-stream")),
+            ("files", ("Folder/Copy of brief.docx", buf.getvalue(), "application/octet-stream")),
             ("files", ("notes.txt", b"plain notes", "text/plain")),
         ],
     )
-    assert response.status_code == 200
-    body = response.json()
-    assert [d["filename"] for d in body] == ["brief.docx", "notes.txt"]
-    assert body[0]["text"] == "Hello from a docx"
+    assert response.status_code == 201
+    docs = response.json()["documents"]
+    assert [d["filename"] for d in docs] == ["brief.docx", "notes.txt"]
+    assert docs[0]["text"] == "Hello from a docx"
 
 
-def test_upload_rejects_unknown_type(client):
-    response = client.post("/api/documents", files=[("files", ("x.png", b"123", "image/png"))])
-    assert response.status_code == 415
+def test_case_upload_rejects_only_unknown_types(client):
+    response = client.post("/api/cases", files=[("files", ("x.png", b"123", "image/png"))])
+    assert response.status_code == 400
 
 
 def test_setup_validation(client):

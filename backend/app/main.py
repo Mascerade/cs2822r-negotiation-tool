@@ -15,7 +15,7 @@ from .case_engine import CaseRegistry
 from .case_store import CaseStore
 from .engine import RunRegistry
 from .llm import LLM, default_llm
-from .routes import cases, documents, runs
+from .routes import cases, runs
 from .storage import RunStore
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -52,7 +52,6 @@ def create_app(
         allow_methods=["*"],
         allow_headers=["*"],
     )
-    app.include_router(documents.router)
     app.include_router(runs.router)
     app.include_router(cases.router)
 

@@ -26,13 +26,6 @@ export interface RoleConfig {
   style: string
 }
 
-export interface ExtractedDocument {
-  id: string
-  filename: string
-  text: string
-  word_count: number
-  est_tokens: number
-}
 
 export interface SetupDocument {
   id: string
@@ -168,17 +161,6 @@ export interface Run {
   error: string | null
 }
 
-export interface RunListItem {
-  id: string
-  created_at: string
-  role_names: Record<RoleKey, string>
-  role_of_interest: RoleKey
-  status: RunStatus
-  end_reason: EndReason | null
-  rounds: number
-  max_rounds: number
-  total_usd: number
-}
 
 // Server-sent events (see backend/app/engine.py)
 export type RunEvent = { id: number } & (
