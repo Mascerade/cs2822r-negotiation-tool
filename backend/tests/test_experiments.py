@@ -83,3 +83,13 @@ def test_user_never_sees_counterpart_profile():
 def test_estimate_grows_with_sims():
     case = _case()
     assert 0 < estimate_explore_usd(case, 4, 6) < estimate_explore_usd(case, 8, 6)
+
+
+def test_counterpart_documents_are_known_to_both_sides():
+    case = _case()
+    case.documents.append(
+        CaseDocument(id="d3", filename="their-list.docx", text="THEIR LIST", word_count=2, est_tokens=3, owner="p1")
+    )
+    setup = build_run_setup(case, STRATEGY, PROFILE, opening="user", max_rounds=5)
+    assert {d.id: d.visibility for d in setup.documents}["d3"] == "shared"
+    assert "THEIR LIST" in prompts.negotiator_system(setup, "a")

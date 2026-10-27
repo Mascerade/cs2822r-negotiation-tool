@@ -86,13 +86,10 @@ def build_run_setup(
 
     documents = []
     for doc in case.documents:
-        visibility: Visibility
-        if doc.owner == "shared":
-            visibility = "shared"
-        elif doc.owner == case.user_side:
-            visibility = "a"
-        else:
-            visibility = "b"
+        # Everything here was uploaded by the user, so the user knows it. Only the user's own
+        # private material is hidden from the counterpart; a document that belongs to the
+        # counterpart (theirs, but in the user's hands) is known to both.
+        visibility: Visibility = "a" if doc.owner == case.user_side else "shared"
         documents.append(SetupDocument(id=doc.id, filename=doc.filename, text=doc.text, visibility=visibility))
 
     my_lines = list(me.red_lines) + ([f"Walk-away alternative: {me.batna}"] if me.batna else [])
