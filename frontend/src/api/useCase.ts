@@ -22,6 +22,8 @@ export function useCase(caseId: string | undefined): CaseView {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [warnings, setWarnings] = useState<{ id: string; list: string[] }>({ id: '', list: [] })
   const timer = useRef<number | null>(null)
+  // The case currently on screen; responses for any other case are dropped.
+  const activeId = useRef(caseId)
   const data = loaded && loaded.id === caseId ? loaded.data : null
   const setData = useCallback(
     (update: (current: Case) => Case) =>
@@ -34,10 +36,13 @@ export function useCase(caseId: string | undefined): CaseView {
     api
       .getCase(caseId)
       .then((c) => {
+        if (activeId.current !== caseId) return
         setLoaded({ id: caseId, data: c })
         setLoadError(null)
       })
-      .catch((e: Error) => setLoadError(e.message))
+      .catch((e: Error) => {
+        if (activeId.current === caseId) setLoadError(e.message)
+      })
   }, [caseId])
 
   const scheduleFetch = useCallback(() => {
@@ -50,6 +55,7 @@ export function useCase(caseId: string | undefined): CaseView {
 
   useEffect(() => {
     if (!caseId) return
+    activeId.current = caseId
     fetchNow()
     const source = new EventSource(api.caseEventsUrl(caseId))
     source.onmessage = (message) => {

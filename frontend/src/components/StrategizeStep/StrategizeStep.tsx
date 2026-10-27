@@ -153,7 +153,9 @@ export function StrategizeStep() {
   const test = tests.find((t) => t.id === selected) ?? tests[tests.length - 1]
   const prediction = test?.prediction ?? null
   const running = tests.some((t) => RUNNING.includes(t.status))
-  const t = useTween(view === 'after' && prediction ? 1 : 0, 750, `${test?.id}:${prediction?.confidence.n ?? 0}`)
+  // A new key for every new prediction (the early read and the final one differ in evidence).
+  const morphKey = prediction ? `${test?.id}:${prediction.total}:${prediction.confidence.early_read}` : test?.id
+  const t = useTween(view === 'after' && prediction ? 1 : 0, 750, morphKey)
 
   if (data.graph_status === 'error') {
     return (
