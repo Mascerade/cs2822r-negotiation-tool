@@ -1,0 +1,36 @@
+@use '../../styles/tokens' as *;
+
+.phase-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-3;
+  padding: $space-8 $space-4;
+  text-align: center;
+
+  &__spinner {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2.5px solid $hairline;
+    border-top-color: $accent;
+    animation: spin 900ms linear infinite;
+  }
+
+  &__title {
+    font: 600 #{$text-xl}/1.3 $font-display;
+    letter-spacing: -0.015em;
+  }
+
+  &__detail {
+    max-width: 30rem;
+    font: 400 #{$text-md}/1.5 $font-ui;
+    color: $text-secondary;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

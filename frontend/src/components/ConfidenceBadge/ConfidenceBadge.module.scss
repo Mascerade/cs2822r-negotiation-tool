@@ -1,0 +1,89 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.confidence {
+  position: relative;
+  display: inline-flex;
+
+  &__badge {
+    @include pill($text-secondary, $surface-sunk);
+    border: 0;
+    cursor: pointer;
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    &--high {
+      color: $success;
+      background: $success-tint;
+    }
+
+    &--medium {
+      color: $you-deep;
+      background: $you-tint;
+    }
+
+    &--low {
+      color: $text-secondary;
+      background: $surface-sunk;
+    }
+
+    &--flagged {
+      color: $danger;
+      background: $danger-tint;
+    }
+  }
+
+  &__early {
+    font-weight: 400;
+    opacity: 0.8;
+  }
+
+  &__popover {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+    width: 280px;
+    padding: $space-3 $space-4;
+    background: $surface;
+    border-radius: $radius-lg;
+    box-shadow: $shadow-pop;
+    text-align: left;
+  }
+
+  &__why {
+    @include eyebrow;
+  }
+
+  &__text {
+    font: 400 #{$text-sm}/1.45 $font-ui;
+    color: $text;
+  }
+
+  &__meter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  &__dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: $hairline-strong;
+
+    &--on {
+      background: $success;
+    }
+  }
+
+  &__fine {
+    font: 400 #{$text-xs}/1.4 $font-ui;
+    color: $text-tertiary;
+  }
+}
