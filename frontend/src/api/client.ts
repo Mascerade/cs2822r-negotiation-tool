@@ -62,6 +62,7 @@ export const api = {
   stopExplore: (id: string) => postJson<Case>(`/api/cases/${id}/explore/stop`),
   retry: (id: string) => postJson<Case>(`/api/cases/${id}/retry`),
   prepare: (id: string) => postJson<Case>(`/api/cases/${id}/prepare`),
+  advance: (id: string) => postJson<Case>(`/api/cases/${id}/advance`),
   answer: (id: string, question_id: string, choice: number) =>
     postJson<QuizAnswer>(`/api/cases/${id}/quiz/answers`, { question_id, choice }),
   testStrategy: (id: string, text: string) => postJson<StrategyTest>(`/api/cases/${id}/strategies`, { text }),

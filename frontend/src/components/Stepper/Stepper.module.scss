@@ -1,0 +1,99 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__step {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+
+    & + &::before {
+      content: '';
+      width: 28px;
+      height: 1px;
+      background: $hairline-strong;
+    }
+  }
+
+  &__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 6px;
+    border-radius: $radius-pill;
+    color: inherit;
+    text-decoration: none;
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  a.stepper__item:hover .stepper__label {
+    color: $text;
+  }
+
+  &__dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    font: 600 11px/1 $font-ui;
+
+    svg {
+      width: 11px;
+      height: 11px;
+    }
+  }
+
+  &__label {
+    font: 500 #{$text-sm}/1 $font-ui;
+  }
+
+  &__step--done &__dot {
+    background: $text;
+    color: #fff;
+  }
+
+  &__step--done &__label {
+    color: $text-secondary;
+  }
+
+  &__step--current &__dot {
+    background: $text;
+    color: #fff;
+  }
+
+  &__step--locked &__dot {
+    border: 1.5px solid $hairline-strong;
+    color: $text-tertiary;
+  }
+
+  &__step--locked &__label {
+    color: $text-tertiary;
+  }
+
+  &__step--viewing &__label {
+    color: $text;
+    font-weight: 600;
+  }
+
+  @media (max-width: 520px) {
+    &__step + &__step::before {
+      width: 12px;
+    }
+
+    &__step:not(&__step--viewing) &__label {
+      display: none;
+    }
+  }
+}

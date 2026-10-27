@@ -12,6 +12,8 @@ export type InsightKind = 'works' | 'counter_argument' | 'leverage' | 'risk' | '
 export type ExperimentStatus = 'queued' | 'running' | 'complete' | 'error' | 'stopped'
 export type StrategyTestStatus = 'matching' | 'simulating' | 'predicting' | 'done' | 'stopped' | 'error'
 export type ArtifactStatus = 'pending' | 'working' | 'ready' | 'error'
+export type Stage = 'explore' | 'learn' | 'strategize'
+export const STAGES: Stage[] = ['explore', 'learn', 'strategize']
 
 export interface Citation {
   doc_id: string
@@ -273,6 +275,7 @@ export interface Case {
   id: string
   created_at: string
   status: CaseStatus
+  stage: Stage
   phase_detail: string
   documents: CaseDocument[]
   skipped_files: string[]
@@ -299,6 +302,7 @@ export interface CaseListItem {
   created_at: string
   title: string
   status: CaseStatus
+  stage: Stage
   user_name: string | null
   counterpart_name: string | null
   documents: number

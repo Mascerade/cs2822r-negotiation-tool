@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import type { CaseDocument } from '../../api/caseTypes'
+import { Sheet } from '../Sheet/Sheet'
 import styles from './DocumentSheet.module.scss'
 
 interface Props {
@@ -30,45 +31,25 @@ export function DocumentSheet({ doc, quote, ownerLabel, onClose }: Props) {
   const span = useMemo(() => (quote ? locate(doc.text, quote) : null), [doc.text, quote])
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [onClose])
-
-  useEffect(() => {
     document.getElementById('doc-sheet-mark')?.scrollIntoView({ block: 'center' })
   }, [span])
 
   return (
-    <div className={styles['document-sheet']} role="dialog" aria-modal="true" aria-label={doc.filename}>
-      <button type="button" className={styles['document-sheet__scrim']} aria-label="Close" onClick={onClose} />
-      <aside className={styles['document-sheet__panel']}>
-        <header className={styles['document-sheet__header']}>
-          <div>
-            <h2 className={styles['document-sheet__title']}>{doc.filename}</h2>
-            <p className={styles['document-sheet__meta']}>
-              {ownerLabel} · {doc.word_count.toLocaleString()} words
-            </p>
-          </div>
-          <button type="button" className={styles['document-sheet__close']} onClick={onClose}>
-            Done
-          </button>
-        </header>
-        {quote && !span && <p className={styles['document-sheet__missing']}>Couldn't find the exact quote: “{quote}”</p>}
-        <div className={styles['document-sheet__text']}>
-          {span ? (
-            <>
-              {doc.text.slice(0, span[0])}
-              <mark id="doc-sheet-mark" className={styles['document-sheet__mark']}>
-                {doc.text.slice(span[0], span[1])}
-              </mark>
-              {doc.text.slice(span[1])}
-            </>
-          ) : (
-            doc.text
-          )}
-        </div>
-      </aside>
-    </div>
+    <Sheet title={doc.filename.replace(/\.(docx|pdf|txt|md)$/i, '')} subtitle={`${ownerLabel} · ${doc.word_count.toLocaleString()} words`} onClose={onClose}>
+      {quote && !span && <p className={styles['document-sheet__missing']}>Quote not found in this document.</p>}
+      <div className={styles['document-sheet__text']}>
+        {span ? (
+          <>
+            {doc.text.slice(0, span[0])}
+            <mark id="doc-sheet-mark" className={styles['document-sheet__mark']}>
+              {doc.text.slice(span[0], span[1])}
+            </mark>
+            {doc.text.slice(span[1])}
+          </>
+        ) : (
+          doc.text
+        )}
+      </div>
+    </Sheet>
   )
 }

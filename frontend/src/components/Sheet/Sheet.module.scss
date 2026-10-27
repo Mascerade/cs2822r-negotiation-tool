@@ -1,0 +1,95 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+
+  &__scrim {
+    position: absolute;
+    inset: 0;
+    border: 0;
+    background: rgba(0, 0, 0, 0.18);
+    animation: fade 200ms $ease;
+  }
+
+  &__panel {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    bottom: 8px;
+    display: flex;
+    flex-direction: column;
+    width: min(520px, calc(100% - 16px));
+    background: $surface;
+    border-radius: $radius-xl;
+    box-shadow: $shadow-pop;
+    animation: slide 280ms $ease;
+    overflow: hidden;
+  }
+
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: $space-4;
+    padding: $space-5 $space-5 $space-3;
+  }
+
+  &__title {
+    font: 600 #{$text-xl}/1.25 $font-display;
+    letter-spacing: -0.015em;
+  }
+
+  &__subtitle {
+    @include caption;
+    margin-top: 2px;
+  }
+
+  &__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 50%;
+    background: $surface-sunk;
+    color: $text-secondary;
+    cursor: pointer;
+    flex-shrink: 0;
+
+    svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    &:hover {
+      color: $text;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  &__body {
+    flex: 1;
+    overflow-y: auto;
+    padding: $space-2 $space-5 $space-6;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(32px);
+    opacity: 0;
+  }
+}
