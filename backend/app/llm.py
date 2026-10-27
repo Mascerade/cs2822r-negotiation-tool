@@ -99,7 +99,7 @@ def _friendly_auth_errors(fn: Any) -> Any:
         except AuthenticationError as exc:
             service = "Harvard AI gateway" if config.PROVIDER == "harvard" else "Claude API"
             raise RuntimeError(
-                f"The {service} rejected the key in {config.KEY_FILE.name} (401). "
+                f"The {service} rejected the API key (401; from {config.KEY_FILE.name} or ANTHROPIC_API_KEY). "
                 "Check the key, then start a new run; no restart is needed."
             ) from exc
         except PermissionDeniedError as exc:
