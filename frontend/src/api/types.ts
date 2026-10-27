@@ -5,7 +5,17 @@ export type Visibility = RoleKey | 'shared'
 export type ActionType = 'propose_final_deal' | 'accept_deal' | 'reject_deal' | 'walk_away'
 export type RunStatus = 'running' | 'pausing' | 'paused' | 'debriefing' | 'analyzing' | 'complete' | 'error'
 export type EndReason = 'agreement' | 'walk_away' | 'max_rounds' | 'stopped' | 'error'
-export type CostPhase = 'turn' | 'debrief' | 'observer'
+export type CostPhase =
+  | 'turn'
+  | 'debrief'
+  | 'observer'
+  | 'analysis'
+  | 'brief'
+  | 'design'
+  | 'synthesis'
+  | 'quiz'
+  | 'graph'
+  | 'strategy'
 export type CostAgent = RoleKey | 'observer'
 
 export interface RoleConfig {
@@ -87,7 +97,7 @@ export interface RoundCost {
 export interface CostSummary {
   total_usd: number
   by_agent: Record<CostAgent, number>
-  by_phase: Record<CostPhase, number>
+  by_phase: Partial<Record<CostPhase, number>>
   by_round: RoundCost[]
   cache_savings_usd: number
 }
@@ -142,6 +152,8 @@ export interface ObserverAnalysis {
 export interface Run {
   id: string
   created_at: string
+  case_id: string | null
+  experiment_id: string | null
   setup: RunSetup
   status: RunStatus
   end_reason: EndReason | null

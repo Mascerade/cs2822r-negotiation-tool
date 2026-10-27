@@ -1,0 +1,78 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { api } from './client'
+import type { Case, CaseEvent } from './caseTypes'
+
+export interface CaseView {
+  data: Case | null
+  loadError: string | null
+  warnings: string[]
+  refresh: () => void
+}
+
+const REFETCH_DELAY_MS = 150
+
+/**
+ * Load a case and follow its event stream. Events say *that* something changed; the hook
+ * refetches the case (coalescing bursts) so the canonical record is always what renders.
+ * Round progress for running simulations is patched in directly to avoid a refetch per round.
+ */
+export function useCase(caseId: string | undefined): CaseView {
+  // State is tagged with the case it belongs to, so switching cases never shows stale data.
+  const [loaded, setLoaded] = useState<{ id: string; data: Case } | null>(null)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [warnings, setWarnings] = useState<{ id: string; list: string[] }>({ id: '', list: [] })
+  const timer = useRef<number | null>(null)
+  const data = loaded && loaded.id === caseId ? loaded.data : null
+  const setData = useCallback(
+    (update: (current: Case) => Case) =>
+      setLoaded((current) => (current ? { ...current, data: update(current.data) } : current)),
+    [],
+  )
+
+  const fetchNow = useCallback(() => {
+    if (!caseId) return
+    api
+      .getCase(caseId)
+      .then((c) => {
+        setLoaded({ id: caseId, data: c })
+        setLoadError(null)
+      })
+      .catch((e: Error) => setLoadError(e.message))
+  }, [caseId])
+
+  const scheduleFetch = useCallback(() => {
+    if (timer.current !== null) return
+    timer.current = window.setTimeout(() => {
+      timer.current = null
+      fetchNow()
+    }, REFETCH_DELAY_MS)
+  }, [fetchNow])
+
+  useEffect(() => {
+    if (!caseId) return
+    fetchNow()
+    const source = new EventSource(api.caseEventsUrl(caseId))
+    source.onmessage = (message) => {
+      const event = JSON.parse(message.data) as CaseEvent
+      if (event.type === 'sim_progress') {
+        setData((current) => ({
+          ...current,
+          experiments: current.experiments.map((e) =>
+            e.id === event.experiment_id ? { ...e, current_round: event.round } : e,
+          ),
+        }))
+        return
+      }
+      if (event.type === 'warning')
+        setWarnings((w) => ({ id: caseId, list: w.id === caseId ? [...w.list, event.message] : [event.message] }))
+      scheduleFetch()
+    }
+    return () => {
+      source.close()
+      if (timer.current !== null) window.clearTimeout(timer.current)
+      timer.current = null
+    }
+  }, [caseId, fetchNow, scheduleFetch, setData])
+
+  return { data, loadError, warnings: warnings.id === caseId ? warnings.list : [], refresh: fetchNow }
+}
