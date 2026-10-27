@@ -1,0 +1,101 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.idea {
+  &__field {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 6px 6px $space-5;
+    border-radius: $radius-pill;
+    background: $surface-sunk;
+    transition: box-shadow 150ms $ease;
+
+    &:focus-within {
+      box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.25);
+    }
+  }
+
+  &__input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    font: 400 #{$text-lg}/1.4 $font-ui;
+    color: $text;
+    outline: none;
+
+    &::placeholder {
+      color: $text-tertiary;
+    }
+  }
+
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: $text-secondary;
+    cursor: pointer;
+    flex-shrink: 0;
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    &:hover:not(:disabled) {
+      background: $surface-hover;
+    }
+
+    &:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    &--live {
+      background: $danger;
+      color: #fff;
+
+      &:hover:not(:disabled) {
+        background: $danger;
+      }
+    }
+
+    &--send {
+      background: $primary;
+      color: #fff;
+
+      &:hover:not(:disabled) {
+        background: $primary-hover;
+      }
+    }
+  }
+
+  &__log {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-2;
+    margin-top: $space-3;
+    padding: 0 $space-3;
+  }
+
+  &__chip {
+    @include pill($text, $surface-sunk);
+    font-size: $text-sm;
+    white-space: normal;
+  }
+
+  &__reply {
+    @include caption;
+  }
+}

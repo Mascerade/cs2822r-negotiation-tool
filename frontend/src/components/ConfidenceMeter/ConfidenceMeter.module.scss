@@ -1,0 +1,110 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.meter {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+
+  &__button {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 22px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: $radius-sm;
+    background: transparent;
+    color: $text-tertiary;
+    cursor: pointer;
+
+    &:hover {
+      background: $surface-sunk;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    &--high {
+      color: $success;
+    }
+
+    &--medium {
+      color: $you;
+    }
+
+    &--low {
+      color: $text-tertiary;
+    }
+
+    &--flagged {
+      color: $danger;
+    }
+  }
+
+  &__bar {
+    width: 3px;
+    border-radius: 2px;
+    background: $hairline-strong;
+
+    &:nth-child(1) {
+      height: 6px;
+    }
+
+    &:nth-child(2) {
+      height: 8px;
+    }
+
+    &:nth-child(3) {
+      height: 10px;
+    }
+
+    &:nth-child(4) {
+      height: 12px;
+    }
+
+    &:nth-child(5) {
+      height: 14px;
+    }
+
+    &--on {
+      background: currentColor;
+    }
+  }
+
+  &__flag {
+    align-self: center;
+    font: 700 #{$text-sm}/1 $font-ui;
+  }
+
+  &__early {
+    align-self: center;
+    margin-left: 4px;
+    font: 500 #{$text-xs}/1 $font-ui;
+    color: $text-tertiary;
+  }
+
+  &__popover {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 240px;
+    padding: $space-3;
+    background: $surface;
+    border-radius: $radius-lg;
+    box-shadow: $shadow-pop;
+    font: 400 #{$text-sm}/1.45 $font-ui;
+    color: $text-secondary;
+    text-align: left;
+
+    strong {
+      color: $text;
+      font-weight: 600;
+    }
+  }
+}

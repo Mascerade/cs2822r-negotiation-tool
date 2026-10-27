@@ -1,0 +1,22 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.document-sheet {
+  &__missing {
+    @include caption;
+    color: $warning;
+    margin-bottom: $space-3;
+  }
+
+  &__text {
+    white-space: pre-wrap;
+    font: 400 #{$text-md}/1.7 $font-ui;
+    color: $text;
+  }
+
+  &__mark {
+    background: #fff1a8;
+    border-radius: 3px;
+    padding: 1px 0;
+  }
+}

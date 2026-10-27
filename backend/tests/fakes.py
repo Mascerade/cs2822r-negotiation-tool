@@ -6,6 +6,7 @@ import asyncio
 from dataclasses import dataclass, field
 from typing import Any
 
+from app.demo_case import BUILDERS
 from app.llm import TextCallback, TurnResult
 from app.schemas import CallUsage, NegotiationAction, NegotiatorDebrief, ObserverAnalysis, RedLineNote
 
@@ -61,6 +62,9 @@ class FakeLLM:
     calls: list[dict[str, Any]] = field(default_factory=list)
     debrief_calls: list[dict[str, Any]] = field(default_factory=list)
     observer_calls: list[dict[str, Any]] = field(default_factory=list)
+    structured_calls: list[dict[str, Any]] = field(default_factory=list)
+    # Per output type: replaces the shared demo builder (e.g. to raise, or to return an edge case).
+    overrides: dict[type, Any] = field(default_factory=dict)
 
     async def negotiator_turn(self, system: str, messages: list[dict[str, Any]], on_text: TextCallback) -> TurnResult:
         index = len(self.calls)
@@ -81,3 +85,9 @@ class FakeLLM:
     async def observe(self, system: str, user_message: str) -> tuple[ObserverAnalysis, CallUsage]:
         self.observer_calls.append({"system": system, "user": user_message})
         return sample_analysis(), CallUsage(model="claude-sonnet-5-5", input_tokens=30_000, output_tokens=5_000)
+
+    async def structured(self, system: str, user_message: str, output_format, *, max_tokens: int, effort: str):
+        self.structured_calls.append({"system": system, "user": user_message, "type": output_format})
+        await asyncio.sleep(0)
+        builder = self.overrides.get(output_format, BUILDERS[output_format])
+        return builder(system, user_message), CallUsage(model="claude-sonnet-5-5", input_tokens=5_000, output_tokens=2_000)

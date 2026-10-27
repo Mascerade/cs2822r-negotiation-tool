@@ -1,0 +1,235 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.results {
+  @include page;
+
+  &__headline {
+    @include title;
+  }
+
+  &__outcomes {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+    margin-top: $space-4;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+
+    &:hover .results__tally {
+      color: $text;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  &__squares {
+    display: flex;
+    gap: 3px;
+  }
+
+  &__square {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    background: $hairline-strong;
+
+    &--deal {
+      background: $success;
+    }
+
+    &--walk,
+    &--error {
+      background: $danger;
+    }
+  }
+
+  &__tally {
+    @include caption;
+    transition: color 150ms $ease;
+  }
+
+  &__retry {
+    @include button-quiet;
+    margin-top: $space-2;
+    padding-left: 0;
+    color: $danger;
+
+    &:hover:not(:disabled) {
+      background: transparent;
+      text-decoration: underline;
+    }
+  }
+
+  &__sims {
+    margin-top: $space-4;
+  }
+
+  &__insights {
+    list-style: none;
+    margin: $space-7 0 0;
+    padding: 0;
+  }
+
+  &__insight {
+    border-bottom: 1px solid $hairline;
+
+    &:first-child {
+      border-top: 1px solid $hairline;
+    }
+  }
+
+  &__insight-head {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr auto;
+    align-items: center;
+    gap: $space-3;
+    padding: $space-4 0;
+    cursor: pointer;
+  }
+
+  &__kind {
+    font: 600 #{$text-xs}/1 $font-ui;
+    color: $text-tertiary;
+
+    &--works {
+      color: $success;
+    }
+
+    &--counter_argument {
+      color: $them;
+    }
+
+    &--leverage {
+      color: $you;
+    }
+
+    &--risk {
+      color: $danger;
+    }
+  }
+
+  &__statement {
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    font: 500 #{$text-lg}/1.4 $font-ui;
+    color: $text;
+    cursor: pointer;
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  &__detail {
+    padding: 0 0 $space-4 calc(5.5rem + #{$space-3});
+    animation: rise 200ms $ease;
+
+    p {
+      @include caption;
+      font-size: $text-md;
+      line-height: 1.55;
+    }
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-1;
+    margin-top: $space-2;
+  }
+
+  &__more {
+    @include button-quiet;
+    margin-top: $space-3;
+  }
+
+  &__section {
+    @include eyebrow;
+    margin: $space-7 0 $space-3;
+  }
+
+  &__strategies {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    li {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 120px 2.5rem;
+      align-items: center;
+      gap: $space-3;
+      padding: $space-2 0;
+    }
+  }
+
+  &__strategy-name {
+    font: 400 #{$text-md}/1.4 $font-ui;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__strategy-bar {
+    height: 6px;
+    border-radius: 3px;
+    background: $surface-sunk;
+    overflow: hidden;
+
+    span {
+      display: block;
+      height: 100%;
+      border-radius: 3px;
+      background: $success;
+    }
+  }
+
+  &__strategy-score {
+    @include caption;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__footer {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    justify-content: center;
+    margin-top: $space-7;
+    padding: $space-5 0;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0), $bg 35%);
+  }
+
+  &__next {
+    @include button-primary;
+    @include button-large;
+    min-width: 220px;
+  }
+
+  @media (max-width: $bp-md) {
+    &__insight-head {
+      grid-template-columns: 1fr auto;
+    }
+
+    &__kind {
+      grid-column: 1 / -1;
+    }
+
+    &__detail {
+      padding-left: 0;
+    }
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}

@@ -1,41 +1,76 @@
 // Design tokens. Import with `@use '../styles/tokens' as *;`
+// v2 visual language: quiet and neutral (Apple / Notion), one accent, the user's side in
+// muted blue, the counterpart in muted amber, gray for neutral.
 
-// Palette
-$paper: #f4f6f3;
-$paper-raised: #ffffff;
-$paper-sunk: #e8ece8;
-$ink: #1e2b31;
-$ink-soft: #4a5a61;
-$ink-faint: #7d8b90;
-$rule: #d3dad6;
-$rule-strong: #a9b5b0;
+// Neutrals
+$bg: #ffffff;
+$surface: #ffffff;
+$surface-sunk: #f5f5f7;
+$surface-hover: #ededf0;
+$text: #1d1d1f;
+$text-secondary: #6e6e73;
+$text-tertiary: #a1a1a6;
+$hairline: #ececf0;
+$hairline-strong: #d1d1d6;
 
-$side-a: #2f6690;
-$side-a-tint: #e3edf5;
-$side-a-deep: #1f4a6b;
-$side-b: #b07d2b;
-$side-b-tint: #f5ecdc;
-$side-b-deep: #7c5719;
-$observer: #5e4b8b;
-$observer-tint: #eeeaf6;
-$star: #c99a2e;
+// Primary actions are ink-black; blue is the accent (links, focus, progress).
+$primary: #1d1d1f;
+$primary-hover: #3a3a3c;
 
-$success: #2e7d57;
-$danger: #a8392f;
-$danger-tint: #f7e5e2;
+// Accent
+$accent: #0071e3;
+$accent-hover: #0062c4;
+$accent-tint: #e8f1fc;
 
-// Type
-$font-ui: 'Public Sans', system-ui, sans-serif;
-$font-read: 'Spectral', Georgia, serif;
+// Sides
+$you: #2f6fb5;
+$you-tint: #eaf1f9;
+$you-deep: #1f4f86;
+$them: #b7791f;
+$them-tint: #f8efe0;
+$them-deep: #8a5a12;
+$neutral-node: #8e8e93;
+$neutral-tint: #f0f0f3;
 
-// Scale (1.2 minor third from 16px)
+// Status
+$success: #248a3d;
+$success-tint: #e6f4ea;
+$warning: #b25000;
+$warning-tint: #fdf0e3;
+$danger: #c9302c;
+$danger-tint: #fbe9e8;
+
+// v1 names, kept as aliases so the retained chat components follow the new look.
+$paper: $bg;
+$paper-raised: $surface;
+$paper-sunk: $surface-sunk;
+$ink: $text;
+$ink-soft: $text-secondary;
+$ink-faint: $text-tertiary;
+$rule: $hairline;
+$rule-strong: $hairline-strong;
+$side-a: $you;
+$side-a-tint: $you-tint;
+$side-a-deep: $you-deep;
+$side-b: $them;
+$side-b-tint: $them-tint;
+$side-b-deep: $them-deep;
+$observer: #6e56cf;
+$observer-tint: #f1eefb;
+$star: $you;
+
+// Type: the platform's own UI font.
+$font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', system-ui, sans-serif;
+$font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', system-ui, sans-serif;
+$font-read: $font-ui;
+
 $text-xs: 0.75rem;
 $text-sm: 0.875rem;
 $text-md: 1rem;
-$text-lg: 1.2rem;
-$text-xl: 1.44rem;
-$text-2xl: 1.728rem;
-$text-3xl: 2.488rem;
+$text-lg: 1.0625rem;
+$text-xl: 1.25rem;
+$text-2xl: 2rem;
+$text-3xl: 3rem;
 
 // Spacing
 $space-1: 0.25rem;
@@ -48,12 +83,19 @@ $space-7: 3rem;
 $space-8: 4rem;
 
 // Shape
-$radius-sm: 4px;
-$radius-md: 8px;
-$radius-lg: 14px;
+$radius-sm: 6px;
+$radius-md: 10px;
+$radius-lg: 12px;
+$radius-xl: 24px;
 $radius-pill: 999px;
 
-$shadow-lift: 0 1px 2px rgba(30, 43, 49, 0.08), 0 4px 14px rgba(30, 43, 49, 0.06);
+$shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.04), 0 2px 8px rgba(0, 0, 0, 0.04);
+$shadow-lift: 0 2px 6px rgba(0, 0, 0, 0.05), 0 8px 24px rgba(0, 0, 0, 0.06);
+$shadow-pop: 0 8px 30px rgba(0, 0, 0, 0.12);
 
+$ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+
+$content-width: 680px;
+$wide-width: 1120px;
 $bp-md: 760px;
 $bp-lg: 1100px;

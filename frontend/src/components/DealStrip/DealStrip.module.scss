@@ -1,0 +1,62 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.deal-strip {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: $space-4;
+  padding: $space-3 0 $space-6;
+
+  &__end {
+    font: 500 #{$text-xs}/1 $font-ui;
+    color: $text-tertiary;
+    white-space: nowrap;
+  }
+
+  &__track {
+    position: relative;
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(to right, $you-tint, $surface-sunk 50%, $them-tint);
+  }
+
+  &__band {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    border-radius: 6px;
+    background: rgba(183, 121, 31, 0.25);
+  }
+
+  &__walkaway {
+    position: absolute;
+    top: -6px;
+    width: 2px;
+    height: 18px;
+    margin-left: -1px;
+    border-radius: 1px;
+    background: $you;
+  }
+
+  &__dot {
+    position: absolute;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    margin: -9px 0 0 -9px;
+    border-radius: 50%;
+    background: $text;
+    border: 3px solid $surface;
+    box-shadow: $shadow-soft;
+  }
+
+  &__label {
+    position: absolute;
+    top: 16px;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font: 500 #{$text-sm}/1.3 $font-ui;
+    color: $text;
+  }
+}

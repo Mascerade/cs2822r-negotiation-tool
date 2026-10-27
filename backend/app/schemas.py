@@ -12,7 +12,9 @@ Visibility = Literal["a", "b", "shared"]
 ActionType = Literal["propose_final_deal", "accept_deal", "reject_deal", "walk_away"]
 RunStatus = Literal["running", "pausing", "paused", "debriefing", "analyzing", "complete", "error"]
 EndReason = Literal["agreement", "walk_away", "max_rounds", "stopped", "error"]
-CostPhase = Literal["turn", "debrief", "observer"]
+CostPhase = Literal[
+    "turn", "debrief", "observer", "analysis", "brief", "design", "synthesis", "quiz", "graph", "strategy"
+]
 CostAgent = Literal["a", "b", "observer"]
 
 
@@ -208,6 +210,9 @@ class ObserverAnalysis(BaseModel):
 class Run(BaseModel):
     id: str
     created_at: datetime = Field(default_factory=utcnow)
+    # Set for v2 simulations: the case and experiment this run belongs to.
+    case_id: str | None = None
+    experiment_id: str | None = None
     setup: RunSetup
     status: RunStatus = "running"
     end_reason: EndReason | None = None

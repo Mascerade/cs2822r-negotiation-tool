@@ -1,4 +1,14 @@
-import type { ExtractedDocument, RoleKey, Run, RunListItem, RunSetup, TranscriptEntry } from './types'
+import type {
+  BriefMessage,
+  Case,
+  CaseListItem,
+  Estimate,
+  ExploreSettings,
+  PrincipalKey,
+  QuizAnswer,
+  StrategyTest,
+} from './caseTypes'
+import type { RoleKey, Run, TranscriptEntry } from './types'
 
 export class ApiError extends Error {
   status: number
@@ -35,15 +45,33 @@ function postJson<T>(path: string, body?: unknown): Promise<T> {
 }
 
 export const api = {
-  uploadDocuments(files: File[]): Promise<ExtractedDocument[]> {
+  // Cases (v2)
+  createCase(files: File[]): Promise<Case> {
     const form = new FormData()
     for (const file of files) form.append('files', file, file.webkitRelativePath || file.name)
-    return request('/api/documents', { method: 'POST', body: form })
+    return request('/api/cases', { method: 'POST', body: form })
   },
-  createRun: (setup: RunSetup) => postJson<Run>('/api/runs', setup),
-  listRuns: () => request<RunListItem[]>('/api/runs'),
+  listCases: () => request<CaseListItem[]>('/api/cases'),
+  getCase: (id: string) => request<Case>(`/api/cases/${id}`),
+  deleteCase: (id: string) => request<void>(`/api/cases/${id}`, { method: 'DELETE' }),
+  setSide: (id: string, side: PrincipalKey) => postJson<Case>(`/api/cases/${id}/side`, { side }),
+  brief: (id: string, text: string) => postJson<BriefMessage[]>(`/api/cases/${id}/brief`, { text }),
+  estimate: (id: string, settings: ExploreSettings) =>
+    request<Estimate>(`/api/cases/${id}/estimate?n_sims=${settings.n_sims}&max_rounds=${settings.max_rounds}`),
+  explore: (id: string, settings: ExploreSettings) => postJson<Case>(`/api/cases/${id}/explore`, settings),
+  stopExplore: (id: string) => postJson<Case>(`/api/cases/${id}/explore/stop`),
+  retryFailed: (id: string) => postJson<Case>(`/api/cases/${id}/explore/retry-failed`),
+  retry: (id: string) => postJson<Case>(`/api/cases/${id}/retry`),
+  prepare: (id: string) => postJson<Case>(`/api/cases/${id}/prepare`),
+  advance: (id: string) => postJson<Case>(`/api/cases/${id}/advance`),
+  answer: (id: string, question_id: string, choice: number) =>
+    postJson<QuizAnswer>(`/api/cases/${id}/quiz/answers`, { question_id, choice }),
+  testStrategy: (id: string, text: string) => postJson<StrategyTest>(`/api/cases/${id}/strategies`, { text }),
+  stopStrategy: (id: string, testId: string) => postJson<Case>(`/api/cases/${id}/strategies/${testId}/stop`),
+  caseEventsUrl: (id: string) => `/api/cases/${id}/events`,
+
+  // Runs (a single simulation's chat view)
   getRun: (id: string) => request<Run>(`/api/runs/${id}`),
-  deleteRun: (id: string) => request<void>(`/api/runs/${id}`, { method: 'DELETE' }),
   pause: (id: string) => postJson<Run>(`/api/runs/${id}/pause`),
   resume: (id: string) => postJson<Run>(`/api/runs/${id}/resume`),
   stop: (id: string) => postJson<Run>(`/api/runs/${id}/stop`),

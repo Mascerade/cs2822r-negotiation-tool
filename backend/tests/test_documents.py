@@ -9,6 +9,7 @@ import pytest
 from app.documents import UnsupportedDocumentError, clean_filename, extract_document
 
 SAMPLES = Path(__file__).resolve().parents[2] / "negotiation-docs"
+FWB_ROLECARD = SAMPLES / "fwb-docs" / "FWB" / "Rolecard.docx"
 
 
 def _make_docx(paragraphs: list[str], table: list[list[str]] | None = None) -> bytes:
@@ -48,9 +49,9 @@ def test_clean_filename_strips_folders_and_copy_prefix():
     assert clean_filename("FWB/Copy of Rolecard.docx") == "Rolecard.docx"
 
 
-@pytest.mark.skipif(not SAMPLES.exists(), reason="sample docs not present")
+@pytest.mark.skipif(not FWB_ROLECARD.exists(), reason="sample docs not present")
 def test_sample_rolecard_extracts():
-    path = SAMPLES / "fwb-docs" / "FWB" / "Rolecard.docx"
+    path = FWB_ROLECARD
     doc = extract_document(path.name, path.read_bytes())
     assert "Food Without Border" in doc.text
     assert doc.word_count > 300

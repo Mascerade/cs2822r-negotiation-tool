@@ -1,33 +1,20 @@
 # NegotiAItor
 
-Practice for a real negotiation by watching two AI agents play it out first. Each side gets its own private case documents plus the shared ones. They negotiate turn by turn: propose, accept, reject, or walk away. Afterwards an observer analyzes how *your* side did.
+Prepare for a real negotiation in three guided steps:
 
-## Providers and models
+1. **Explore.** Drop in your materials. AI simulations try many strategies against several guesses about the other side.
+2. **Learn.** A short quiz on what matters.
+3. **Strategize.** Test a move on a map of the players and see what changes.
 
-The key lives in `api-key.json` at the repo root as `{"claude-key": "..."}`. The file is git-ignored. Point `NEGOTIAITOR_KEY_FILE` elsewhere to use a different file.
-
-| `NEGOTIAITOR_PROVIDER` | Key | Negotiators | Observer |
-|---|---|---|---|
-| `harvard` (default) | Harvard API Portal key for HUIT AI Services (Bedrock), sent as `x-api-key` | `us.anthropic.claude-haiku-4-5-20251001-v1:0` | `us.anthropic.claude-sonnet-4-6` |
-| `anthropic` | Anthropic Console key (`sk-ant-...`) | `claude-haiku-4-5` | `claude-sonnet-5-5`, with the server-side refusal fallback |
-
-Override the models with `NEGOTIAITOR_NEGOTIATOR_MODEL` / `NEGOTIAITOR_OBSERVER_MODEL`. The Harvard gateway has three limits:
-
-- It refuses Sonnet 5.5 (403, "not available through Harvard's Bedrock API").
-- Its Sonnet 5 rejects structured outputs, which the observer's report relies on. That's why the observer runs on Sonnet 4.6 there.
-- It doesn't support top-level automatic caching or server-side fallbacks.
-
-The `us.` IDs keep processing in the US. Negotiators think briefly before each turn (a 1,500-token budget), which stops them misjudging offers.
-
-Check your remaining monthly budget with `curl -H "x-api-key: $KEY" https://apis.huit.harvard.edu/ais-bedrock-llm/apigee/quota`.
+`docs/V2_GUIDE.md` explains how all of it works. `VISION.md` is the product definition.
 
 ## Running it
 
 ```bash
-# Backend (FastAPI, conda env cs2822r)
+# Backend (FastAPI). Python 3.12; the cs2822r conda env or any venv works.
 cd backend
-conda run -n cs2822r pip install -r requirements.txt   # first time only
-conda run -n cs2822r --no-capture-output uvicorn app.main:app --reload --port 8000
+python -m venv .venv && .venv/bin/pip install -r requirements.txt   # first time only
+.venv/bin/uvicorn app.main:app --reload --port 8000 --timeout-graceful-shutdown 2
 
 # Frontend (Vite + React + TypeScript + SASS modules), in another terminal
 cd frontend
@@ -35,22 +22,39 @@ npm install        # first time only
 npm run dev        # http://localhost:5173 (proxies /api to :8000)
 ```
 
-**Demo mode:** start the backend with `NEGOTIAITOR_DEMO=1` to use canned responses. It needs no API key and costs nothing, which is handy for UI work.
+`--timeout-graceful-shutdown` matters with `--reload`: the case event stream stays open, and without a timeout uvicorn waits for it forever before reloading.
 
-Runs are saved as JSON in `backend/data/runs/` (git-ignored). Override the location with `NEGOTIAITOR_DATA_DIR`.
+**Demo mode:** start the backend with `NEGOTIAITOR_DEMO=1` for canned responses. It needs no API key, costs nothing, and runs every step end to end, so it's the way to try the UI.
 
-## How a run works
+Cases are saved as JSON in `backend/data/cases/` and simulations in `backend/data/runs/` (both git-ignored). Override the location with `NEGOTIAITOR_DATA_DIR`.
 
-1. **Setup.** Name both roles and star the one you'll play. Drop each document into the column for whoever has it: side A only, both sides, or side B only. A side with no private documents negotiates from shared information only, and the observer is told so. Red lines are optional; if you leave them blank, the agent infers its own and reports them in its debrief.
-2. **Negotiation.** Turns stream live over Server-Sent Events. You can pause, send a private coach note to either side, and resume, or stop at any point and still get the analysis. Formal moves arrive through a `negotiation_action` tool call.
-3. **Debriefs.** Each negotiator privately tells the observer its real red lines (given, inferred, or improvised), what moved it, and what it held back.
-4. **Analysis.** The observer reads every document, the transcript, and both debriefs. It then reports missed opportunities, gaps in your argument, what to find out beforehand, which assumptions the agents made, and how far to trust the run.
+## Providers and models
 
-Every API call is priced from its token usage (including cache reads and writes). The cost shows up per round in the chat, as a running total in the header, and as a full breakdown under the analysis. Prices are in `backend/app/config.py`; `frontend/src/state/setupDraft.ts` holds the pre-run estimate.
+The key lives in `api-key.json` at the repo root as `{"claude-key": "..."}`. The file is git-ignored. Point `NEGOTIAITOR_KEY_FILE` elsewhere to use a different file.
+Without that file, the key is read from `ANTHROPIC_API_KEY`. When launching from inside Claude Code, unset `ANTHROPIC_BASE_URL` first; the SDK otherwise sends requests to Claude Code's proxy.
+
+| `NEGOTIAITOR_PROVIDER` | Key | Simulations | Analysis, synthesis, quiz, map |
+|---|---|---|---|
+| `harvard` (default) | Harvard API Portal key for HUIT AI Services (Bedrock), sent as `x-api-key` | `us.anthropic.claude-haiku-4-5-20251001-v1:0` | `us.anthropic.claude-sonnet-4-6` |
+| `anthropic` | Anthropic Console key (`sk-ant-...`) | `claude-haiku-4-5` | `claude-sonnet-5-5` |
+
+Override the models with `NEGOTIAITOR_NEGOTIATOR_MODEL` / `NEGOTIAITOR_OBSERVER_MODEL`. The Harvard gateway has three limits:
+
+- It refuses Sonnet 5.5 (403).
+- Its Sonnet 5 rejects structured outputs, which every case-level call relies on. That's why Sonnet 4.6 is the default there.
+- It doesn't support top-level automatic caching or server-side fallbacks.
+
+`NEGOTIAITOR_SIM_CONCURRENCY` (default 4) caps how many simulations run at once.
+
+Check your remaining monthly budget with `curl -H "x-api-key: $KEY" https://apis.huit.harvard.edu/ais-bedrock-llm/apigee/quota`.
+
+## Cost
+
+The app shows an estimate before you explore (adjustable under "Adjust") and a running total in the top bar. With the default settings (8 simulations, up to 6 rounds), exploring a 28-document packet costs about $2.20 on the Anthropic API (roughly $0.60 plus $0.20 per simulation). A strategy test costs about $0.70 for the early read (3 simulations) and $1.30 for all 6. Prices are in `backend/app/config.py`; the estimate is in `backend/app/experiments.py`.
 
 ## Tests
 
 ```bash
-cd backend && conda run -n cs2822r python -m pytest   # uses a scripted fake LLM, no API calls
+cd backend && .venv/bin/python -m pytest      # scripted fake LLM, no API calls
 cd frontend && npm run build && npm run lint
 ```

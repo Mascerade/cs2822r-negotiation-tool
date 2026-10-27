@@ -1,91 +1,75 @@
 @use '../../styles/tokens' as *;
-@use '../../styles/mixins' as *;
-
-$sidebar-width: 17rem;
 
 .app-shell {
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 
-  @media (min-width: $bp-md) {
+  &__bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
     display: grid;
-    grid-template-columns: $sidebar-width minmax(0, 1fr);
-  }
-
-  &__sidebar {
-    position: relative;
-    z-index: 10;
-    background: $ink;
-    color: $paper;
-
-    @media (min-width: $bp-md) {
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      overflow-y: auto;
-    }
-  }
-
-  &__brand-row {
-    display: flex;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    justify-content: space-between;
-    padding: $space-3 $space-4;
-
-    @media (min-width: $bp-md) {
-      padding: $space-5 $space-4 $space-2;
-    }
+    gap: $space-4;
+    height: 52px;
+    padding: 0 $space-5;
+    background: rgba(251, 251, 253, 0.8);
+    backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
   }
 
   &__brand {
     display: inline-flex;
     align-items: center;
     gap: $space-2;
-    font: 700 #{$text-lg}/1 $font-ui;
+    justify-self: start;
+    font: 600 #{$text-md}/1 $font-display;
     letter-spacing: -0.01em;
-    color: $paper;
+    color: $text;
     text-decoration: none;
-
-    &:focus-visible {
-      @include focus-ring;
-      outline-color: $paper;
-    }
   }
 
   &__mark {
-    width: 26px;
-    height: 26px;
-    color: $paper;
+    width: 22px;
+    height: 22px;
   }
 
-  &__toggle {
-    @include button-base;
-    padding: $space-1 $space-3;
-    border-color: rgba($paper, 0.3);
-    background: transparent;
-    color: $paper;
-
-    @media (min-width: $bp-md) {
-      display: none;
-    }
+  &__center {
+    justify-self: center;
   }
 
-  &__history {
-    display: none;
-    max-height: calc(100vh - 3.5rem);
-    overflow-y: auto;
-
-    .app-shell__sidebar--open & {
-      display: block;
-    }
-
-    @media (min-width: $bp-md) {
-      display: block;
-      max-height: none;
-      overflow: visible;
-    }
+  &__right {
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: $space-3;
   }
 
   &__main {
-    min-width: 0;
+    flex: 1;
+  }
+
+  @media (max-width: $bp-md) {
+    &__bar {
+      grid-template-columns: auto 1fr auto;
+      gap: $space-2;
+      padding: 0 $space-3;
+    }
+
+    &__center {
+      justify-self: center;
+    }
+  }
+
+  @media (max-width: 520px) {
+    &__name {
+      display: none;
+    }
+
+    &__right {
+      display: none;
+    }
   }
 }

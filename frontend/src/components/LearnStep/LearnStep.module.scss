@@ -1,0 +1,204 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.learn {
+  @include page;
+  max-width: 620px;
+  padding-top: 10vh;
+
+  &__segments {
+    display: flex;
+    gap: 4px;
+    margin-bottom: $space-7;
+  }
+
+  &__segment {
+    flex: 1;
+    height: 4px;
+    border-radius: 2px;
+    background: $surface-sunk;
+    transition: background-color 300ms $ease;
+
+    &--right {
+      background: $success;
+    }
+
+    &--wrong {
+      background: $danger;
+    }
+
+    &--now {
+      background: $text;
+    }
+  }
+
+  &__prompt {
+    @include title;
+    font-size: 1.75rem;
+  }
+
+  &__options {
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+    margin-top: $space-6;
+
+    &--pair {
+      flex-direction: row;
+
+      > * {
+        flex: 1;
+        justify-content: center;
+      }
+    }
+  }
+
+  &__option {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+    padding: $space-4 $space-5;
+    border: 0;
+    border-radius: $radius-lg + 6px;
+    background: $surface-sunk;
+    text-align: left;
+    font: 500 #{$text-lg}/1.35 $font-ui;
+    color: $text;
+    cursor: pointer;
+    transition: background-color 150ms $ease, transform 150ms $ease, box-shadow 150ms $ease;
+
+    &:hover:not(:disabled) {
+      background: $surface-hover;
+    }
+
+    &:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    &:disabled {
+      cursor: default;
+      color: $text-tertiary;
+    }
+
+    &--correct,
+    &--correct:disabled {
+      background: $success-tint;
+      color: $text;
+      box-shadow: inset 0 0 0 2px $success;
+    }
+
+    &--wrong,
+    &--wrong:disabled {
+      background: $danger-tint;
+      color: $text;
+      box-shadow: inset 0 0 0 2px $danger;
+    }
+  }
+
+  &__key {
+    font: 600 #{$text-sm}/1 $font-ui;
+    color: $text-tertiary;
+  }
+
+  &__options--pair &__key {
+    display: none;
+  }
+
+  &__reveal {
+    margin-top: $space-6;
+    animation: rise 240ms $ease;
+  }
+
+  &__result {
+    font: 600 #{$text-lg}/1.3 $font-ui;
+
+    &--right {
+      color: $success;
+    }
+
+    &--wrong {
+      color: $danger;
+    }
+  }
+
+  &__explanation {
+    margin-top: $space-1;
+    font: 400 #{$text-lg}/1.5 $font-ui;
+    color: $text-secondary;
+  }
+
+  &__sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-1;
+    margin-top: $space-3;
+  }
+
+  &__primary {
+    @include button-primary;
+    @include button-large;
+    margin-top: $space-5;
+    text-decoration: none;
+  }
+
+  &__quiet {
+    @include button-quiet;
+    margin-top: $space-5;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: $space-3;
+  }
+
+  &__score {
+    font: 700 5rem/1 $font-display;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+
+    span {
+      color: $text-tertiary;
+    }
+  }
+
+  &__verdict {
+    margin-top: $space-3;
+    font: 400 #{$text-xl}/1.4 $font-ui;
+    color: $text-secondary;
+  }
+
+  &__missed {
+    list-style: none;
+    margin: $space-5 0 0;
+    padding: 0;
+
+    li {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: $space-3 0;
+      border-bottom: 1px solid $hairline;
+
+      span {
+        @include caption;
+      }
+
+      strong {
+        font: 500 #{$text-md}/1.4 $font-ui;
+      }
+    }
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}

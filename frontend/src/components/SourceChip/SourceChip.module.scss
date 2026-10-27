@@ -1,0 +1,38 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.source-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid $hairline;
+  border-radius: $radius-pill;
+  background: $surface;
+  font: 500 #{$text-xs}/1.4 $font-ui;
+  color: $text-secondary;
+  text-decoration: none;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: border-color 150ms $ease, color 150ms $ease;
+
+  &:hover {
+    border-color: $hairline-strong;
+    color: $text;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &__icon {
+    color: $text-tertiary;
+  }
+
+  &__unverified {
+    color: $warning;
+  }
+}

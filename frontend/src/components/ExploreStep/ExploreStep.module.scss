@@ -1,0 +1,48 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.explore-step {
+  @include page;
+  max-width: 920px;
+  text-align: center;
+
+  &__title {
+    @include title;
+  }
+
+  &__count {
+    margin-top: $space-1;
+    font: 500 #{$text-lg}/1.3 $font-ui;
+    color: $text-secondary;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__bar {
+    position: relative;
+    width: 200px;
+    height: 4px;
+    margin: $space-4 auto $space-7;
+    border-radius: 2px;
+    background: $surface-sunk;
+    overflow: hidden;
+
+    span {
+      position: absolute;
+      inset: 0;
+      background: $text;
+      transform-origin: left;
+      transition: transform 500ms $ease;
+    }
+  }
+
+  &__stop {
+    @include button-quiet;
+    margin-top: $space-6;
+    color: $text-secondary;
+  }
+
+  &__retry {
+    @include button-primary;
+    margin-top: $space-4;
+  }
+}

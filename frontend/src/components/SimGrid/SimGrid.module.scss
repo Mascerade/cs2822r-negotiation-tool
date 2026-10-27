@@ -1,0 +1,106 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.sim-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: $space-2;
+
+  &__tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    height: 100%;
+    padding: $space-4 $space-2;
+    border-radius: $radius-lg + 6px;
+    color: inherit;
+    text-align: center;
+    text-decoration: none;
+    transition: background-color 150ms $ease;
+
+    &:hover {
+      background: $surface-sunk;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    &--idle {
+      opacity: 0.45;
+
+      &:hover {
+        background: transparent;
+      }
+    }
+  }
+
+  &__ring {
+    position: relative;
+    width: 52px;
+    height: 52px;
+    margin-bottom: $space-2;
+
+    svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    --tone: #{$text-tertiary};
+
+    &--live {
+      --tone: #{$accent};
+    }
+
+    &--deal {
+      --tone: #{$success};
+    }
+
+    &--walk,
+    &--error {
+      --tone: #{$danger};
+    }
+
+    &--none {
+      --tone: #{$text-tertiary};
+    }
+  }
+
+  &__track {
+    fill: none;
+    stroke: $surface-sunk;
+    stroke-width: 4;
+  }
+
+  &__arc {
+    fill: none;
+    stroke: var(--tone);
+    stroke-width: 4;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 500ms $ease;
+  }
+
+  &__glyph {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font: 600 #{$text-md}/1 $font-ui;
+    color: var(--tone);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__name {
+    font: 500 #{$text-sm}/1.3 $font-ui;
+  }
+
+  &__vs {
+    font: 400 #{$text-xs}/1.3 $font-ui;
+    color: $text-tertiary;
+  }
+}

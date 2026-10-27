@@ -1,0 +1,36 @@
+@use '../styles/tokens' as *;
+@use '../styles/mixins' as *;
+
+.case-page {
+  &__message {
+    @include page;
+    text-align: center;
+    padding-top: $space-8;
+
+    h1 {
+      @include title;
+      margin-bottom: $space-3;
+    }
+
+    a {
+      color: $accent;
+    }
+  }
+
+  &__cost {
+    font: 500 #{$text-sm}/1 $font-ui;
+    color: $text-tertiary;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__warning {
+    max-width: $content-width;
+    margin: $space-4 auto 0;
+    padding: $space-2 $space-4;
+    border-radius: $radius-pill;
+    background: $warning-tint;
+    color: $warning;
+    font-size: $text-sm;
+    text-align: center;
+  }
+}
