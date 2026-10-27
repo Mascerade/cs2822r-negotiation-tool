@@ -16,7 +16,7 @@ Python lives in the `cs2822r` conda env where available, otherwise in `backend/.
 ```bash
 # Backend, run from backend/
 python -m pytest                                   # scripted FakeLLM, no network
-uvicorn app.main:app --reload --port 8000          # real API (NEGOTIAITOR_PROVIDER, default "harvard")
+uvicorn app.main:app --reload --port 8000 --timeout-graceful-shutdown 2   # real API; the timeout stops reloads hanging on open SSE streams
 NEGOTIAITOR_DEMO=1 uvicorn app.main:app --port 8000  # canned responses, no key, no cost
 
 # Frontend, run from frontend/

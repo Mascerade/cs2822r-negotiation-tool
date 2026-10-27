@@ -174,7 +174,7 @@ The UI morphs the map from now to "with your strategy" over about 750 ms. Change
 
 `NEGOTIAITOR_DEMO=1` swaps in canned outputs that read real document and experiment ids from their prompts. A demo case therefore goes through the real citation checks, scoring and layout, and every screen can be exercised for free. Demo negotiations end in varied ways (a deal, a late deal, a walkout, no deal), so a batch looks like a batch. Demo text is marked "(Demo)".
 
-The backend has 104 tests, all on a scripted fake LLM with no network:
+The backend has 109 tests, all on a scripted fake LLM with no network:
 
 - **Pure modules:** citation matching, every confidence example in `VISION.md`, matrix coverage, layout determinism and bounds, and the information isolation in the adapter.
 - **Builders:** unknown ids are dropped, quiz options are repaired, and prediction scoring only counts the strategy's own simulations.
@@ -183,9 +183,25 @@ The backend has 104 tests, all on a scripted fake LLM with no network:
   - exploring with the concurrency cap, a failing simulation, and stopping;
   - the quiz;
   - strategy tests: reuse, the early read at 3 then 6, and stopping;
-  - deletion, listing, retry and restart recovery.
+  - deletion, listing, retry and restart recovery;
+  - regressions from the code review (see below).
 
 The frontend passes `tsc -b`, `vite build` and `oxlint` with no warnings, and every frontend commit was checked to build on its own. The whole flow was clicked through in the browser in demo mode: upload, review, document sheet, exploring with live tiles, a simulation transcript, results with the confidence popover, the quiz to its summary, and the map with a strategy test, early read, final read and the before/after toggle. It was checked at desktop and phone widths.
+
+### Independent code review
+
+A separate reviewer read the full diff and found eight real bugs. Three were confirmed by running them. All eight are fixed, with regression tests where the backend could test them:
+
+1. A simulation stopped by hand in the chat view counted as finished evidence. It is now marked "stopped" and left out.
+2. Deleting a case while its quiz or map was still being written let the file reappear. Deleting now waits until nothing can still write.
+3. The cost estimate returned 500 for out-of-range settings. It now validates them (422).
+4. After a server restart, the browser's event stream resumed from an id the new process had never issued, so updates were lost. Event ids now carry a per-process epoch, and an unknown epoch replays from the start.
+5. Failed simulations could push a strategy test past 6 runs, and a finished test could stay labeled "early read". The test now counts attempted runs, and "early" means the last target wasn't reached.
+6. A slow response for a previous case could blank the case on screen. Stale responses are now dropped.
+7. The morph could flash the "after" state for one frame, and could skip animating when the early read was replaced by the final one. Both are fixed.
+8. A failed ideas-chat call left a dangling message and returned a raw 500. Nothing is recorded until the reply arrives, and failures return a readable 502.
+
+While verifying, one dev-only issue showed up: with `--reload`, uvicorn waited forever for the open event stream before reloading. The run command now includes `--timeout-graceful-shutdown 2`.
 
 ## Decisions that differ from the plan
 
@@ -211,5 +227,6 @@ All work is on branch `redesign/three-step`, in small commits:
 3. **Backend pipeline:** builders, the engine's skip-observer mode, demo and fake support, the case engine and routes, retry.
 4. **Frontend:** tokens, API client and hook, building blocks, Explore, Learn, Strategize, the switch to the new flow, the map spacing fix.
 5. **Cleanup:** removed the v1 upload endpoint; updated the docs.
+6. **Review fixes:** the eight bugs above, plus a smaller minimum map width.
 
 `git log --oneline 2b7da75..redesign/three-step` lists each commit with its reason.

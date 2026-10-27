@@ -14,13 +14,15 @@ Prepare for a real negotiation in three steps:
 # Backend (FastAPI). Python 3.12; the cs2822r conda env or any venv works.
 cd backend
 python -m venv .venv && .venv/bin/pip install -r requirements.txt   # first time only
-.venv/bin/uvicorn app.main:app --reload --port 8000
+.venv/bin/uvicorn app.main:app --reload --port 8000 --timeout-graceful-shutdown 2
 
 # Frontend (Vite + React + TypeScript + SASS modules), in another terminal
 cd frontend
 npm install        # first time only
 npm run dev        # http://localhost:5173 (proxies /api to :8000)
 ```
+
+`--timeout-graceful-shutdown` matters with `--reload`: the case event stream stays open, and without a timeout uvicorn waits for it forever before reloading.
 
 **Demo mode:** start the backend with `NEGOTIAITOR_DEMO=1` for canned responses. It needs no API key, costs nothing, and runs every step end to end, so it's the way to try the UI.
 
