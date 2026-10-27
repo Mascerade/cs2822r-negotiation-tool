@@ -60,6 +60,7 @@ export const api = {
     request<Estimate>(`/api/cases/${id}/estimate?n_sims=${settings.n_sims}&max_rounds=${settings.max_rounds}`),
   explore: (id: string, settings: ExploreSettings) => postJson<Case>(`/api/cases/${id}/explore`, settings),
   stopExplore: (id: string) => postJson<Case>(`/api/cases/${id}/explore/stop`),
+  retryFailed: (id: string) => postJson<Case>(`/api/cases/${id}/explore/retry-failed`),
   retry: (id: string) => postJson<Case>(`/api/cases/${id}/retry`),
   prepare: (id: string) => postJson<Case>(`/api/cases/${id}/prepare`),
   advance: (id: string) => postJson<Case>(`/api/cases/${id}/advance`),

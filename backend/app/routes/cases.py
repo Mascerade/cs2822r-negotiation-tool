@@ -191,6 +191,16 @@ async def stop_explore(case_id: str, request: Request) -> Case:
     return controller.case
 
 
+@router.post("/{case_id}/explore/retry-failed", response_model=Case)
+async def retry_failed(case_id: str, request: Request) -> Case:
+    controller = _controller(request, case_id)
+    try:
+        controller.retry_failed()
+    except CaseStateError as exc:
+        raise _conflict(exc) from exc
+    return controller.case
+
+
 @router.post("/{case_id}/prepare", response_model=Case)
 async def prepare(case_id: str, request: Request) -> Case:
     controller = _controller(request, case_id)

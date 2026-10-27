@@ -50,6 +50,7 @@ export function ExploreResults() {
   const designed = data.experiments.filter((e) => data.strategies.find((s) => s.id === e.strategy_id)?.source === 'designer')
   const finished = designed.filter((e) => e.status === 'complete')
   const count = (tone: string) => finished.filter((e) => outcomeTone(e) === tone).length
+  const failed = designed.filter((e) => e.status === 'error').length
   const insights = showAll ? synthesis.insights : synthesis.insights.slice(0, SHOWN)
   const revisiting = data.stage !== 'explore'
 
@@ -84,6 +85,21 @@ export function ExploreResults() {
           {count('deal')} deals · {count('walk')} walkouts · {count('none')} no deal
         </span>
       </button>
+      {failed > 0 && !revisiting && (
+        <button
+          type="button"
+          className={styles.results__retry}
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true)
+            await api.retryFailed(data.id).catch(() => undefined)
+            await refresh()
+            setBusy(false)
+          }}
+        >
+          Retry {failed} failed
+        </button>
+      )}
       {showSims && (
         <div className={styles.results__sims}>
           <SimGrid experiments={designed} />

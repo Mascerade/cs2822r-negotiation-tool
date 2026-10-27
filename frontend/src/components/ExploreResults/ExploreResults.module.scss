@@ -53,6 +53,18 @@
     transition: color 150ms $ease;
   }
 
+  &__retry {
+    @include button-quiet;
+    margin-top: $space-2;
+    padding-left: 0;
+    color: $danger;
+
+    &:hover:not(:disabled) {
+      background: transparent;
+      text-decoration: underline;
+    }
+  }
+
   &__sims {
     margin-top: $space-4;
   }

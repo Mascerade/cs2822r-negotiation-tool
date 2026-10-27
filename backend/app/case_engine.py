@@ -246,6 +246,42 @@ class CaseController:
         await self._set_status("explored")
         await self._prepare_learning()
 
+    def retry_failed(self) -> None:
+        """Rerun the simulations that failed, then redo the synthesis, quiz and map on the full set."""
+        self._require("explored")
+        if self.case.stage != "explore":
+            raise CaseStateError("Results are already in use by later steps")
+        failed = [e for e in self.case.experiments if e.status == "error" and self._designed(e)]
+        if not failed:
+            raise CaseStateError("No failed simulations")
+        for exp in failed:
+            exp.status, exp.error, exp.run_id, exp.current_round, exp.outcome = "queued", None, None, 0, None
+        self._stop_explore = False
+        self.case.status = "simulating"
+        self.task = asyncio.create_task(self._guard(self._rerun(failed)), name=f"case-{self.case.id}-rerun")
+
+    def _designed(self, exp: Experiment) -> bool:
+        return any(s.id == exp.strategy_id and s.source == "designer" for s in self.case.strategies)
+
+    async def _rerun(self, experiments: list[Experiment]) -> None:
+        case = self.case
+        await self._set_status("simulating", f"Rerunning {len(experiments)} simulations")
+        await self._run_experiments(experiments, stop=lambda: self._stop_explore)
+        await self._set_status("synthesizing", "Drawing conclusions")
+        designed = [e.id for e in case.experiments if self._designed(e)]
+        synthesis = await self._call(
+            "synthesis",
+            cp.SYNTHESIZER_SYSTEM,
+            cp.synthesizer_user_message(case, self._runs_for(designed)),
+            SynthesisOut,
+            config.CASE_EFFORT_HIGH,
+        )
+        case.synthesis = build_synthesis(case, synthesis)
+        case.quiz, case.graph = None, None
+        case.quiz_status = case.graph_status = "pending"
+        await self._set_status("explored")
+        await self._prepare_learning()
+
     async def _run_experiments(self, experiments: list[Experiment], *, stop: Callable[[], bool]) -> None:
         semaphore = asyncio.Semaphore(config.SIM_CONCURRENCY)
         case = self.case

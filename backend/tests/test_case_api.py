@@ -412,3 +412,13 @@ def test_the_flow_only_moves_forward_when_each_step_is_done(client):
         client.post(f"/api/cases/{case['id']}/quiz/answers", json={"question_id": q["id"], "choice": 0})
     assert client.post(f"/api/cases/{case['id']}/advance").json()["stage"] == "strategize"
     assert client.post(f"/api/cases/{case['id']}/advance").status_code == 409  # last step
+
+
+def test_retrying_failed_simulations_completes_the_batch(client, factory):
+    factory.fail_runs = {3, 4}  # two of the four explore runs (instance 1 is the case)
+    case = _explored_case(client)
+    assert sorted(e["status"] for e in case["experiments"]) == ["complete", "complete", "error", "error"]
+    assert client.post(f"/api/cases/{case['id']}/explore/retry-failed").status_code == 200
+    done = _wait(client, case["id"], lambda c: c["status"] == "explored" and c["quiz_status"] == "ready" and c["graph_status"] == "ready")
+    assert all(e["status"] == "complete" for e in done["experiments"])
+    assert client.post(f"/api/cases/{case['id']}/explore/retry-failed").status_code == 409  # nothing left to retry
