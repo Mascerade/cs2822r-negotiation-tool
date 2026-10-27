@@ -221,7 +221,13 @@ export function NegotiationMap({ before, after, changes = [], t }: Props) {
               .map((n) => {
                 const text = badges.get(n.id)!
                 const width = Math.min(260, text.length * 6.6 + 20)
-                const y = n.kind === 'issue' ? n.py - 44 : n.y < 0.5 ? n.py + n.r + 34 : n.py - n.r - 44
+                // Issue chips sit side by side, so their badges alternate above and below the line.
+                const issueIndex = nodes
+                  .filter((m) => m.kind === 'issue')
+                  .sort((a, b) => a.px - b.px)
+                  .findIndex((m) => m.id === n.id)
+                const issueY = issueIndex % 2 === 0 ? n.py - 40 : n.py + 40
+                const y = n.kind === 'issue' ? issueY : n.y < 0.5 ? n.py + n.r + 34 : n.py - n.r - 44
                 return (
                   <g key={`badge-${n.id}`} opacity={Math.min(1, t * 1.5)}>
                     <rect x={n.px - width / 2} y={y - 13} width={width} height={22} rx={11} className={styles['negotiation-map__badge']} />
