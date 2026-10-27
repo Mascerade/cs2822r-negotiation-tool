@@ -18,9 +18,9 @@ CENTER_Y = 0.5
 BATNA_Y = 0.8
 STAKEHOLDER_ROWS = {"top": (0.14, 0.3), "bottom": (0.86, 0.7)}  # outer lane first
 STAKEHOLDER_SPAN = (0.22, 0.78)
-ISSUE_SPAN = (0.26, 0.74)
+ISSUE_SPAN = (0.24, 0.76)
 MIN_GAP_STAKEHOLDER = 0.15
-MIN_GAP_ISSUE = 0.12
+MIN_GAP_ISSUE = 0.17  # chips are up to 160 units wide on a 1000-wide canvas
 LANE_CAPACITY = 3
 
 
