@@ -75,6 +75,7 @@ def summarize_case(case: Case) -> CaseListItem:
         created_at=case.created_at,
         title=model.title if model else "Reading your materials",
         status=case.status,
+        stage=case.stage,
         user_name=model.party(case.user_side).name if model else None,
         counterpart_name=model.party(case.counterpart_side).name if model else None,
         documents=len(case.documents),

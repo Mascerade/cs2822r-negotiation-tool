@@ -110,6 +110,20 @@ def _explored_case(client, n_sims=4):
     return _wait(client, case["id"], lambda c: c["status"] == "explored" and c["quiz_status"] == "ready" and c["graph_status"] == "ready")
 
 
+def _learning_case(client, n_sims=4):
+    case = _explored_case(client, n_sims)
+    assert client.post(f"/api/cases/{case['id']}/advance").json()["stage"] == "learn"
+    return client.get(f"/api/cases/{case['id']}").json()
+
+
+def _strategizing_case(client, n_sims=4):
+    case = _learning_case(client, n_sims)
+    for q in case["quiz"]["questions"]:
+        client.post(f"/api/cases/{case['id']}/quiz/answers", json={"question_id": q["id"], "choice": 0})
+    assert client.post(f"/api/cases/{case['id']}/advance").json()["stage"] == "strategize"
+    return client.get(f"/api/cases/{case['id']}").json()
+
+
 # ---------------------------------------------------------------- analysis
 
 
@@ -202,7 +216,7 @@ def test_explore_twice_is_a_conflict(client):
 
 
 def test_quiz_answers_are_recorded_and_replaced(client):
-    case = _explored_case(client)
+    case = _learning_case(client)
     question = case["quiz"]["questions"][0]
     wrong = 1 - question["correct_index"] if question["kind"] == "true_false" else (question["correct_index"] + 1) % len(question["options"])
     assert client.post(f"/api/cases/{case['id']}/quiz/answers", json={"question_id": question["id"], "choice": wrong}).json()["correct"] is False
@@ -212,7 +226,7 @@ def test_quiz_answers_are_recorded_and_replaced(client):
 
 
 def test_bad_answer_is_rejected(client):
-    case = _explored_case(client)
+    case = _learning_case(client)
     response = client.post(f"/api/cases/{case['id']}/quiz/answers", json={"question_id": "q1", "choice": 9})
     assert response.status_code == 409
 
@@ -225,7 +239,7 @@ def _wait_test(client, case_id, test_id):
 
 
 def test_novel_strategy_runs_three_then_six(client):
-    case = _explored_case(client)
+    case = _strategizing_case(client)
     test = client.post(f"/api/cases/{case['id']}/strategies", json={"text": "Offer to fund local shelters"}).json()
     final = _wait_test(client, case["id"], test["id"])
     result = next(t for t in final["strategy_tests"] if t["id"] == test["id"])
@@ -237,7 +251,7 @@ def test_novel_strategy_runs_three_then_six(client):
 
 
 def test_matching_strategy_reuses_simulations(client):
-    case = _explored_case(client)
+    case = _strategizing_case(client)
     before = len(case["experiments"])
     test = client.post(f"/api/cases/{case['id']}/strategies", json={"text": "reuse what already worked"}).json()
     final = _wait_test(client, case["id"], test["id"])
@@ -248,7 +262,7 @@ def test_matching_strategy_reuses_simulations(client):
 
 
 def test_stopping_a_strategy_before_any_result(client, factory):
-    case = _explored_case(client)
+    case = _strategizing_case(client)
     factory.gate = asyncio.Event()
     test = client.post(f"/api/cases/{case['id']}/strategies", json={"text": "Something new"}).json()
     _wait(client, case["id"], lambda c: c["strategy_tests"][-1]["status"] == "simulating")
@@ -353,7 +367,7 @@ def test_delete_waits_for_quiz_and_map(client, factory):
 
 
 def test_failed_simulations_do_not_push_a_strategy_past_the_cap(client, factory):
-    case = _explored_case(client)  # LLM instances 1-5: the case plus four runs
+    case = _strategizing_case(client)  # LLM instances 1-5: the case plus four runs
     factory.fail_runs = {6}  # the first simulation of the strategy test
     test = client.post(f"/api/cases/{case['id']}/strategies", json={"text": "Something new"}).json()
     final = _wait_test(client, case["id"], test["id"])
@@ -379,3 +393,22 @@ def test_a_failed_brief_records_nothing(tmp_path):
         response = client.post(f"/api/cases/{case['id']}/brief", json={"text": "An idea"})
         assert response.status_code == 502
         assert client.get(f"/api/cases/{case['id']}").json()["brief"] == []
+
+
+# ------------------------------------------------------------- guided flow
+
+
+def test_the_flow_only_moves_forward_when_each_step_is_done(client):
+    case = _ready_case(client)
+    assert client.post(f"/api/cases/{case['id']}/advance").status_code == 409  # not explored yet
+    case = _explored_case(client)
+    assert case["stage"] == "explore"
+    q = case["quiz"]["questions"][0]
+    assert client.post(f"/api/cases/{case['id']}/quiz/answers", json={"question_id": q["id"], "choice": 0}).status_code == 409
+    assert client.post(f"/api/cases/{case['id']}/advance").json()["stage"] == "learn"
+    assert client.post(f"/api/cases/{case['id']}/strategies", json={"text": "Anything"}).status_code == 409
+    assert client.post(f"/api/cases/{case['id']}/advance").status_code == 409  # quiz unanswered
+    for q in case["quiz"]["questions"]:
+        client.post(f"/api/cases/{case['id']}/quiz/answers", json={"question_id": q["id"], "choice": 0})
+    assert client.post(f"/api/cases/{case['id']}/advance").json()["stage"] == "strategize"
+    assert client.post(f"/api/cases/{case['id']}/advance").status_code == 409  # last step

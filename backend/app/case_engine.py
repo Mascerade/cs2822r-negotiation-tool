@@ -173,6 +173,7 @@ class CaseController:
         self.case.profiles, self.case.strategies, self.case.experiments = [], [], []
         self.case.synthesis, self.case.quiz, self.case.graph = None, None, None
         self.case.quiz_status = self.case.graph_status = "pending"
+        self.case.stage = "explore"
         await self._set_status("ready")
         return self.case
 
@@ -348,8 +349,8 @@ class CaseController:
 
     async def answer(self, question_id: str, choice: int) -> QuizAnswer:
         quiz = self.case.quiz
-        if quiz is None:
-            raise CaseStateError("There is no quiz yet")
+        if quiz is None or self.case.stage == "explore":
+            raise CaseStateError("The quiz isn't open yet")
         question = next((q for q in quiz.questions if q.id == question_id), None)
         if question is None or not (0 <= choice < len(question.options)):
             raise CaseStateError("Unknown question or option")
@@ -358,10 +359,34 @@ class CaseController:
         await self._changed_state()
         return answer
 
+    # ------------------------------------------------------------ guided flow
+
+    async def advance(self) -> Case:
+        """Move to the next step. Explore -> Learn needs the quiz; Learn -> Strategize needs every answer and the map."""
+        case = self.case
+        if case.stage == "explore":
+            if case.status != "explored" or case.quiz is None:
+                raise CaseStateError("Finish exploring first")
+            case.stage = "learn"
+        elif case.stage == "learn":
+            assert case.quiz is not None
+            answered = {a.question_id for a in case.quiz.answers}
+            if any(q.id not in answered for q in case.quiz.questions):
+                raise CaseStateError("Answer every question first")
+            if case.graph is None:
+                raise CaseStateError("The map isn't ready yet")
+            case.stage = "strategize"
+        else:
+            raise CaseStateError("This is the last step")
+        await self._changed_state()
+        return case
+
     # ---------------------------------------------------------- strategy tests
 
     def test_strategy(self, text: str) -> StrategyTest:
         self._require("explored")
+        if self.case.stage != "strategize":
+            raise CaseStateError("Finish the quiz first")
         if self.case.graph is None:
             raise CaseStateError("The map isn't ready yet")
         if any(t.status in ("matching", "simulating", "predicting") for t in self.case.strategy_tests):

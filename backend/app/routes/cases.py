@@ -201,6 +201,14 @@ async def prepare(case_id: str, request: Request) -> Case:
     return controller.case
 
 
+@router.post("/{case_id}/advance", response_model=Case)
+async def advance(case_id: str, request: Request) -> Case:
+    try:
+        return await _controller(request, case_id).advance()
+    except CaseStateError as exc:
+        raise _conflict(exc) from exc
+
+
 @router.post("/{case_id}/quiz/answers", response_model=QuizAnswer)
 async def answer(case_id: str, body: AnswerIn, request: Request) -> QuizAnswer:
     try:

@@ -32,6 +32,8 @@ DocRelation = Literal["supported", "premise", "none", "contradicted"]
 ExperimentStatus = Literal["queued", "running", "complete", "error", "stopped"]
 StrategyTestStatus = Literal["matching", "simulating", "predicting", "done", "stopped", "error"]
 ArtifactStatus = Literal["pending", "working", "ready", "error"]
+# The guided flow. A case only moves forward, one step at a time, when the step's work is done.
+Stage = Literal["explore", "learn", "strategize"]
 
 LEVEL_VALUE: dict[str, float] = {"low": 0.25, "medium": 0.55, "high": 0.9}
 LEANING_VALUE: dict[str, float] = {
@@ -574,6 +576,7 @@ class Case(BaseModel):
     id: str
     created_at: datetime = Field(default_factory=utcnow)
     status: CaseStatus = "analyzing"
+    stage: Stage = "explore"
     phase_detail: str = ""
     documents: list[CaseDocument] = []
     skipped_files: list[str] = []
@@ -611,6 +614,7 @@ class CaseListItem(BaseModel):
     created_at: datetime
     title: str
     status: CaseStatus
+    stage: Stage
     user_name: str | None
     counterpart_name: str | None
     documents: int
