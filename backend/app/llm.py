@@ -9,11 +9,12 @@ from __future__ import annotations
 import logging
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
-from typing import Any, Protocol
+from typing import Any, Protocol, TypeVar
 
 import functools
 
 from anthropic import AsyncAnthropic, AsyncAnthropicBedrock, AuthenticationError, PermissionDeniedError
+from pydantic import BaseModel
 
 from . import config
 from .costs import canonical_model
@@ -23,6 +24,7 @@ from .schemas import CallUsage, NegotiationAction, NegotiatorDebrief, ObserverAn
 logger = logging.getLogger(__name__)
 
 TextCallback = Callable[[str], Awaitable[None]]
+T = TypeVar("T", bound=BaseModel)
 
 
 @dataclass
@@ -43,6 +45,10 @@ class LLM(Protocol):
     async def debrief(self, system: str, messages: list[dict[str, Any]]) -> tuple[NegotiatorDebrief, CallUsage]: ...
 
     async def observe(self, system: str, user_message: str) -> tuple[ObserverAnalysis, CallUsage]: ...
+
+    async def structured(
+        self, system: str, user_message: str, output_format: type[T], *, max_tokens: int, effort: str
+    ) -> tuple[T, CallUsage]: ...
 
 
 def _usage(model: str, usage: Any, requested_model: str) -> CallUsage:
@@ -209,6 +215,31 @@ class AnthropicLLM:
         if final.parsed_output is None:
             raise RuntimeError(f"Observer analysis could not be parsed (stop_reason={final.stop_reason})")
         return final.parsed_output, _usage(final.model, final.usage, config.OBSERVER_MODEL)
+
+    @_friendly_auth_errors
+    async def structured(
+        self, system: str, user_message: str, output_format: type[T], *, max_tokens: int, effort: str
+    ) -> tuple[T, CallUsage]:
+        """One Sonnet call returning a parsed Pydantic object (case analysis, synthesis, quiz, ...)."""
+        params: dict[str, Any] = dict(
+            model=config.OBSERVER_MODEL,
+            max_tokens=max_tokens,
+            system=_cached_system(system),
+            messages=[{"role": "user", "content": user_message}],
+            thinking={"type": "adaptive"},
+            output_config={"effort": effort},
+            output_format=output_format,
+        )
+        async with self._client.messages.stream(**params) as stream:
+            final = await stream.get_final_message()
+
+        what = output_format.__name__.removesuffix("Out").lower()
+        _check_refusal(final, what)
+        if final.parsed_output is None:
+            raise RuntimeError(f"The {what} response could not be parsed (stop_reason={final.stop_reason})")
+        usage = _usage(final.model, final.usage, config.OBSERVER_MODEL)
+        logger.info("structured %s: in=%d cache_read=%d out=%d", what, usage.input_tokens, usage.cache_read_tokens, usage.output_tokens)
+        return final.parsed_output, usage
 
 
 def default_llm() -> AnthropicLLM:

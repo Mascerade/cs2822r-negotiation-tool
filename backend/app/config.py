@@ -37,6 +37,17 @@ OBSERVER_BETAS = ["server-side-fallback-2026-07-01"]
 
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024
 
+# v2 case pipeline. Every case-level call (analysis, design, synthesis, quiz, graph,
+# strategy matching and prediction) uses the observer model through LLM.structured().
+CASE_MAX_TOKENS = 24000
+CASE_EFFORT_HIGH = "high"  # analysis and synthesis, which the user leans on most
+CASE_EFFORT_MEDIUM = "medium"  # everything else
+# Simulations running at once. The Harvard gateway rate-limits, so keep this modest.
+SIM_CONCURRENCY = int(os.environ.get("NEGOTIAITOR_SIM_CONCURRENCY", "4"))
+# Strategy tests: an early read after this many simulations, then continue to the max.
+STRATEGY_EARLY_SIMS = 3
+STRATEGY_MAX_SIMS = 6
+
 
 @dataclass(frozen=True)
 class ModelPrice:

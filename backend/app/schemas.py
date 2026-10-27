@@ -12,7 +12,9 @@ Visibility = Literal["a", "b", "shared"]
 ActionType = Literal["propose_final_deal", "accept_deal", "reject_deal", "walk_away"]
 RunStatus = Literal["running", "pausing", "paused", "debriefing", "analyzing", "complete", "error"]
 EndReason = Literal["agreement", "walk_away", "max_rounds", "stopped", "error"]
-CostPhase = Literal["turn", "debrief", "observer"]
+CostPhase = Literal[
+    "turn", "debrief", "observer", "analysis", "brief", "design", "synthesis", "quiz", "graph", "strategy"
+]
 CostAgent = Literal["a", "b", "observer"]
 
 
