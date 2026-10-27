@@ -1,0 +1,41 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.explore-step {
+  @include page;
+  max-width: $wide-width;
+
+  &__header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: $space-4;
+    margin-bottom: $space-5;
+  }
+
+  &__title {
+    font: 700 #{$text-2xl}/1.2 $font-display;
+    letter-spacing: -0.02em;
+  }
+
+  &__lede {
+    @include hint;
+    margin-top: $space-1;
+    font-size: $text-md;
+  }
+
+  &__stop {
+    @include button-secondary;
+  }
+
+  &__error {
+    @include page;
+    text-align: center;
+    padding-top: $space-8;
+  }
+
+  &__retry {
+    @include button-primary;
+    margin-top: $space-5;
+  }
+}

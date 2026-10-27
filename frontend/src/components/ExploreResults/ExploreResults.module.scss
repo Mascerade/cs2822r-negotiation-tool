@@ -1,0 +1,121 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.explore-results {
+  @include page;
+
+  &__eyebrow {
+    @include eyebrow;
+    margin-bottom: $space-2;
+  }
+
+  &__headline {
+    font: 700 #{$text-2xl}/1.25 $font-display;
+    letter-spacing: -0.02em;
+  }
+
+  &__stats {
+    @include hint;
+    margin-top: $space-2;
+  }
+
+  &__group {
+    margin-top: $space-7;
+  }
+
+  &__group-title {
+    font: 600 #{$text-xl}/1.3 $font-display;
+    letter-spacing: -0.015em;
+  }
+
+  &__group-lede {
+    @include hint;
+    margin: 2px 0 $space-3;
+  }
+
+  &__insights {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: $space-3;
+  }
+
+  &__insight {
+    @include card;
+    padding: $space-4 $space-5;
+  }
+
+  &__insight-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: $space-3;
+  }
+
+  &__statement {
+    font: 500 #{$text-md}/1.45 $font-ui;
+  }
+
+  &__detail {
+    margin-top: $space-2;
+    font: 400 #{$text-sm}/1.55 $font-ui;
+    color: $text-secondary;
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-1;
+    margin-top: $space-3;
+  }
+
+  &__more {
+    margin-top: $space-7;
+    border-bottom: 1px solid $hairline;
+  }
+
+  &__strategies {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    li {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 2px $space-3;
+      padding: $space-3 0;
+
+      & + li {
+        border-top: 1px solid $hairline;
+      }
+    }
+  }
+
+  &__strategy-name {
+    font: 500 #{$text-md}/1.4 $font-ui;
+  }
+
+  &__strategy-score {
+    font: 400 #{$text-sm}/1.4 $font-ui;
+    color: $text-tertiary;
+  }
+
+  &__strategy-take {
+    grid-column: 1 / -1;
+    @include hint;
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: center;
+    margin-top: $space-7;
+  }
+
+  &__next {
+    @include button-primary;
+    @include button-large;
+    text-decoration: none;
+  }
+}

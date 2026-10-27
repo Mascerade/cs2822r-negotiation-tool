@@ -1,0 +1,271 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.case-review {
+  @include page;
+
+  &__eyebrow {
+    @include eyebrow;
+    margin-bottom: $space-2;
+  }
+
+  &__title {
+    font: 700 #{$text-2xl}/1.2 $font-display;
+    letter-spacing: -0.02em;
+  }
+
+  &__summary {
+    margin-top: $space-2;
+    font: 400 #{$text-lg}/1.55 $font-ui;
+    color: $text-secondary;
+  }
+
+  &__parties {
+    display: grid;
+    grid-template-columns: 1fr 1px 1fr;
+    gap: $space-4;
+    margin-top: $space-6;
+
+    @media (max-width: $bp-md) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__vs {
+    background: $hairline;
+
+    @media (max-width: $bp-md) {
+      display: none;
+    }
+  }
+
+  &__party {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: $space-4;
+    border-radius: $radius-lg;
+
+    &--you {
+      background: $you-tint;
+    }
+
+    &--them {
+      background: $them-tint;
+    }
+  }
+
+  &__party-role {
+    @include eyebrow;
+  }
+
+  &__party--you &__party-role {
+    color: $you-deep;
+  }
+
+  &__party--them &__party-role {
+    color: $them-deep;
+  }
+
+  &__party-name {
+    font: 600 #{$text-lg}/1.3 $font-display;
+  }
+
+  &__party-desc {
+    @include hint;
+  }
+
+  &__switch {
+    @include button-quiet;
+    margin-top: $space-2;
+  }
+
+  &__sections {
+    margin: $space-6 0;
+    border-bottom: 1px solid $hairline;
+  }
+
+  &__subhead {
+    font: 600 #{$text-sm}/1.3 $font-ui;
+    color: $text-secondary;
+    margin: $space-4 0 $space-1;
+
+    &:first-child {
+      margin-top: 0;
+    }
+  }
+
+  &__list {
+    margin: 0;
+    padding-left: 1.1rem;
+    font: 400 #{$text-md}/1.55 $font-ui;
+  }
+
+  &__text {
+    font: 400 #{$text-md}/1.55 $font-ui;
+  }
+
+  &__empty,
+  &__note {
+    @include hint;
+  }
+
+  &__note {
+    margin-bottom: $space-2;
+  }
+
+  &__facts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  &__fact {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: $space-1 $space-3;
+    padding: $space-3 0;
+
+    & + & {
+      border-top: 1px solid $hairline;
+    }
+  }
+
+  &__status {
+    align-self: start;
+    justify-self: start;
+    @include pill($text-secondary, $surface-sunk);
+
+    &--good {
+      color: $success;
+      background: $success-tint;
+    }
+
+    &--warn {
+      color: $warning;
+      background: $warning-tint;
+    }
+
+    &--bad {
+      color: $danger;
+      background: $danger-tint;
+    }
+  }
+
+  &__fact-text {
+    font: 400 #{$text-md}/1.5 $font-ui;
+  }
+
+  &__chips {
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-1;
+  }
+
+  &__rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    li {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 2px $space-3;
+      padding: $space-3 0;
+
+      & + li {
+        border-top: 1px solid $hairline;
+      }
+    }
+  }
+
+  &__row-title {
+    font: 500 #{$text-md}/1.4 $font-ui;
+  }
+
+  &__row-meta {
+    font: 400 #{$text-sm}/1.4 $font-ui;
+    color: $text-tertiary;
+  }
+
+  &__row-desc {
+    grid-column: 1 / -1;
+    @include hint;
+  }
+
+  &__doc {
+    border: 0;
+    background: none;
+    padding: 0;
+    text-align: left;
+    font: 500 #{$text-md}/1.4 $font-ui;
+    color: $accent;
+    cursor: pointer;
+  }
+
+  &__footer {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-3;
+    margin-top: $space-6;
+    padding: $space-4 0 $space-5;
+    background: linear-gradient(to bottom, rgba(251, 251, 253, 0), $bg 30%);
+  }
+
+  &__plan {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    @include hint;
+  }
+
+  &__adjust {
+    @include button-quiet;
+  }
+
+  &__advanced {
+    order: 3;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+    padding: $space-3 $space-4;
+    border-radius: $radius-md;
+    background: $surface;
+    box-shadow: $shadow-soft;
+  }
+
+  &__range {
+    display: grid;
+    grid-template-columns: 7rem 1fr 2rem;
+    align-items: center;
+    gap: $space-3;
+    font-size: $text-sm;
+
+    input {
+      accent-color: $accent;
+    }
+
+    output {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  &__error {
+    order: 4;
+    width: 100%;
+    color: $danger;
+    font-size: $text-sm;
+  }
+
+  &__start {
+    @include button-primary;
+    @include button-large;
+  }
+}

@@ -1,0 +1,97 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.sim-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: $space-3;
+
+  &__tile {
+    @include card;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    height: 100%;
+    padding: $space-4;
+    color: inherit;
+    text-decoration: none;
+    transition: box-shadow 200ms $ease, transform 200ms $ease;
+
+    &:hover {
+      box-shadow: $shadow-lift;
+      transform: translateY(-1px);
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    &--idle {
+      opacity: 0.6;
+
+      &:hover {
+        box-shadow: $shadow-soft;
+        transform: none;
+      }
+    }
+  }
+
+  &__strategy {
+    font: 600 #{$text-sm}/1.35 $font-ui;
+  }
+
+  &__profile {
+    font: 400 #{$text-sm}/1.35 $font-ui;
+    color: $text-secondary;
+  }
+
+  &__bar {
+    position: relative;
+    height: 3px;
+    margin: $space-3 0 $space-2;
+    border-radius: 2px;
+    background: $surface-sunk;
+    overflow: hidden;
+  }
+
+  &__fill {
+    position: absolute;
+    inset: 0;
+    background: $accent;
+    transform-origin: left;
+    transition: transform 400ms $ease;
+  }
+
+  &__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font: 500 #{$text-xs}/1.3 $font-ui;
+    color: $text-secondary;
+
+    &--good {
+      color: $success;
+    }
+
+    &--bad {
+      color: $danger;
+    }
+  }
+
+  &__live {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: $accent;
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
