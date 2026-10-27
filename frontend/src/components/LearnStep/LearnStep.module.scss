@@ -3,46 +3,38 @@
 
 .learn {
   @include page;
-  max-width: 640px;
-  padding-top: $space-7;
+  max-width: 620px;
+  padding-top: 10vh;
 
-  &__progress {
-    position: relative;
+  &__segments {
+    display: flex;
+    gap: 4px;
+    margin-bottom: $space-7;
+  }
+
+  &__segment {
+    flex: 1;
     height: 4px;
     border-radius: 2px;
     background: $surface-sunk;
-    overflow: hidden;
-    margin-bottom: $space-5;
-  }
+    transition: background-color 300ms $ease;
 
-  &__progress-fill {
-    position: absolute;
-    inset: 0;
-    background: $accent;
-    transform-origin: left;
-    transition: transform 400ms $ease;
-  }
+    &--right {
+      background: $success;
+    }
 
-  &__counter,
-  &__eyebrow {
-    @include eyebrow;
-    margin-bottom: $space-2;
+    &--wrong {
+      background: $danger;
+    }
+
+    &--now {
+      background: $text;
+    }
   }
 
   &__prompt {
-    font: 600 #{$text-2xl}/1.3 $font-display;
-    letter-spacing: -0.02em;
-  }
-
-  &__score {
-    font: 700 #{$text-3xl}/1.15 $font-display;
-    letter-spacing: -0.03em;
-  }
-
-  &__lede {
-    @include hint;
-    margin-top: $space-2;
-    font-size: $text-md;
+    @include title;
+    font-size: 1.75rem;
   }
 
   &__options {
@@ -56,6 +48,7 @@
 
       > * {
         flex: 1;
+        justify-content: center;
       }
     }
   }
@@ -64,17 +57,18 @@
     display: flex;
     align-items: center;
     gap: $space-3;
-    padding: $space-4;
-    border: 1px solid $hairline-strong;
-    border-radius: $radius-lg;
-    background: $surface;
+    padding: $space-4 $space-5;
+    border: 0;
+    border-radius: $radius-lg + 6px;
+    background: $surface-sunk;
     text-align: left;
-    font: 400 #{$text-md}/1.4 $font-ui;
+    font: 500 #{$text-lg}/1.35 $font-ui;
+    color: $text;
     cursor: pointer;
-    transition: border-color 150ms $ease, background-color 150ms $ease, transform 150ms $ease;
+    transition: background-color 150ms $ease, transform 150ms $ease, box-shadow 150ms $ease;
 
     &:hover:not(:disabled) {
-      border-color: $accent;
+      background: $surface-hover;
     }
 
     &:active:not(:disabled) {
@@ -87,65 +81,54 @@
 
     &:disabled {
       cursor: default;
-      color: $text-secondary;
+      color: $text-tertiary;
     }
 
-    &--correct {
-      border-color: $success;
+    &--correct,
+    &--correct:disabled {
       background: $success-tint;
-
-      &:disabled {
-        color: $text;
-      }
+      color: $text;
+      box-shadow: inset 0 0 0 2px $success;
     }
 
-    &--wrong {
-      border-color: $danger;
+    &--wrong,
+    &--wrong:disabled {
       background: $danger-tint;
-
-      &:disabled {
-        color: $text;
-      }
+      color: $text;
+      box-shadow: inset 0 0 0 2px $danger;
     }
   }
 
   &__key {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 22px;
-    height: 22px;
-    border-radius: 6px;
-    background: $surface-sunk;
-    font: 600 #{$text-xs}/1 $font-ui;
+    font: 600 #{$text-sm}/1 $font-ui;
     color: $text-tertiary;
-    flex-shrink: 0;
+  }
+
+  &__options--pair &__key {
+    display: none;
   }
 
   &__reveal {
-    margin-top: $space-5;
-    padding: $space-4 $space-5;
-    border-radius: $radius-lg;
-    background: $surface;
-    box-shadow: $shadow-soft;
-    animation: rise 260ms $ease;
+    margin-top: $space-6;
+    animation: rise 240ms $ease;
   }
 
-  &__verdict {
-    font: 600 #{$text-md}/1.4 $font-ui;
-  }
+  &__result {
+    font: 600 #{$text-lg}/1.3 $font-ui;
 
-  &__reveal--right &__verdict {
-    color: $success;
-  }
+    &--right {
+      color: $success;
+    }
 
-  &__reveal--wrong &__verdict {
-    color: $danger;
+    &--wrong {
+      color: $danger;
+    }
   }
 
   &__explanation {
     margin-top: $space-1;
-    font: 400 #{$text-md}/1.55 $font-ui;
+    font: 400 #{$text-lg}/1.5 $font-ui;
+    color: $text-secondary;
   }
 
   &__sources {
@@ -157,46 +140,59 @@
 
   &__primary {
     @include button-primary;
-    margin-top: $space-4;
+    @include button-large;
+    margin-top: $space-5;
     text-decoration: none;
   }
 
-  &__secondary {
-    @include button-secondary;
-    margin-top: $space-4;
+  &__quiet {
+    @include button-quiet;
+    margin-top: $space-5;
   }
 
   &__actions {
     display: flex;
+    align-items: center;
     flex-wrap: wrap;
-    gap: $space-2;
+    gap: $space-3;
+  }
+
+  &__score {
+    font: 700 5rem/1 $font-display;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+
+    span {
+      color: $text-tertiary;
+    }
+  }
+
+  &__verdict {
+    margin-top: $space-3;
+    font: 400 #{$text-xl}/1.4 $font-ui;
+    color: $text-secondary;
   }
 
   &__missed {
     list-style: none;
     margin: $space-5 0 0;
     padding: 0;
-    @include card;
 
     li {
       display: flex;
       flex-direction: column;
       gap: 2px;
-      padding: $space-3 $space-4;
+      padding: $space-3 0;
+      border-bottom: 1px solid $hairline;
 
-      & + li {
-        border-top: 1px solid $hairline;
+      span {
+        @include caption;
+      }
+
+      strong {
+        font: 500 #{$text-md}/1.4 $font-ui;
       }
     }
-  }
-
-  &__missed-q {
-    font: 400 #{$text-sm}/1.45 $font-ui;
-    color: $text-secondary;
-  }
-
-  &__missed-a {
-    font: 500 #{$text-md}/1.4 $font-ui;
   }
 }
 
