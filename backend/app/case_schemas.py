@@ -1,0 +1,622 @@
+"""Pydantic models for v2 cases: the case model, experiments, synthesis, quiz, graph and strategy tests.
+
+Two kinds of models live here:
+- `*Out` models are what Sonnet returns through structured outputs. They use categorical
+  fields ("high"/"medium"/"low") rather than numbers, because models label more reliably
+  than they score.
+- Everything else is what we store and serve. Numbers in those are computed in code.
+"""
+
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+from .schemas import CostEntry, EndReason, utcnow
+
+PrincipalKey = Literal["p1", "p2"]
+DocOwner = Literal["p1", "p2", "shared"]
+DocKind = Literal["role_brief", "official", "news", "social_media", "chat", "reference", "other"]
+FactStatus = Literal["established", "single_source", "disputed", "debunked"]
+Level = Literal["high", "medium", "low"]
+# Leaning between the two principals, as the analyst labels it.
+Leaning = Literal["strong_p1", "lean_p1", "neutral", "lean_p2", "strong_p2"]
+CaseStatus = Literal[
+    "analyzing", "ready", "designing", "simulating", "synthesizing", "explored", "error"
+]
+InsightKind = Literal["works", "counter_argument", "leverage", "risk", "find_out"]
+SimLabel = Literal["supports", "contradicts", "not_testable"]
+DocRelation = Literal["supported", "premise", "none", "contradicted"]
+ExperimentStatus = Literal["queued", "running", "complete", "error", "stopped"]
+StrategyTestStatus = Literal["matching", "simulating", "predicting", "done", "stopped", "error"]
+
+LEVEL_VALUE: dict[str, float] = {"low": 0.25, "medium": 0.55, "high": 0.9}
+LEANING_VALUE: dict[str, float] = {
+    "strong_p1": -0.9,
+    "lean_p1": -0.45,
+    "neutral": 0.0,
+    "lean_p2": 0.45,
+    "strong_p2": 0.9,
+}
+
+
+def other_principal(key: PrincipalKey) -> PrincipalKey:
+    return "p2" if key == "p1" else "p1"
+
+
+# ---------------------------------------------------------------------------
+# Citations
+# ---------------------------------------------------------------------------
+
+
+class Citation(BaseModel):
+    doc_id: str
+    quote: str
+    stance: Literal["supports", "refutes"] = "supports"
+    # Set by code: the quote was found in the document text.
+    verified: bool = False
+
+
+class CitationOut(BaseModel):
+    doc_id: str = Field(description="The id attribute of the source document.")
+    quote: str = Field(description="A short verbatim quote (one sentence or less) copied exactly from that document.")
+    stance: Literal["supports", "refutes"] = Field(
+        description="'supports' if the quote backs the statement, 'refutes' if it contradicts it."
+    )
+
+
+# ---------------------------------------------------------------------------
+# Case model (Step 1: Understand)
+# ---------------------------------------------------------------------------
+
+
+class CaseDocument(BaseModel):
+    id: str
+    filename: str
+    text: str
+    word_count: int
+    est_tokens: int
+    owner: DocOwner = "shared"
+    kind: DocKind = "other"
+    summary: str = ""
+
+
+class Party(BaseModel):
+    key: PrincipalKey
+    name: str
+    description: str = ""
+    interests: list[str] = []
+    red_lines: list[str] = []
+    batna: str = ""
+    # What a negotiator on the other side would not know about this party.
+    unknowns: list[str] = []
+
+
+class Fact(BaseModel):
+    id: str
+    statement: str
+    status: FactStatus
+    importance: Level
+    citations: list[Citation] = []
+
+    @property
+    def verified(self) -> bool:
+        return any(c.verified for c in self.citations)
+
+
+class Stakeholder(BaseModel):
+    id: str
+    name: str
+    description: str = ""
+    interests: list[str] = []
+    power: float  # 0..1
+    leaning: float  # -1 (with p1) .. +1 (with p2)
+
+
+class Issue(BaseModel):
+    id: str
+    name: str
+    description: str = ""
+    importance: float  # 0..1
+
+
+class CaseModel(BaseModel):
+    title: str
+    summary: str
+    parties: list[Party]
+    facts: list[Fact] = []
+    stakeholders: list[Stakeholder] = []
+    issues: list[Issue] = []
+
+    def party(self, key: PrincipalKey) -> Party:
+        return next(p for p in self.parties if p.key == key)
+
+
+class PartyOut(BaseModel):
+    name: str
+    description: str = Field(description="One public sentence about who they are.")
+    interests: list[str] = Field(description="What this party wants, most important first.")
+    red_lines: list[str] = Field(
+        description="Limits stated in the materials. For a party whose private brief is missing, your best inference."
+    )
+    batna: str = Field(description="Their best alternative if no agreement is reached (stated or inferred).")
+    unknowns: list[str] = Field(
+        description="Important things about this party that the materials do not reveal (empty if their brief is present)."
+    )
+
+
+class DocumentLabelOut(BaseModel):
+    doc_id: str
+    owner: Literal["principal_1", "principal_2", "shared"] = Field(
+        description="Whose private material this is, or 'shared' if both sides would have it."
+    )
+    kind: DocKind
+    summary: str = Field(description="One short line saying what the document is.")
+
+
+class FactOut(BaseModel):
+    statement: str = Field(description="One atomic claim, in plain words.")
+    status: FactStatus = Field(
+        description="established: official or consistent across independent sources. single_source: one source only. "
+        "disputed: sources conflict. debunked: a rumor another source credibly refutes."
+    )
+    importance: Level = Field(description="How much this matters for the negotiation.")
+    citations: list[CitationOut]
+
+
+class StakeholderOut(BaseModel):
+    name: str
+    description: str
+    interests: list[str]
+    power: Level = Field(description="Ability to affect the outcome.")
+    leaning: Leaning = Field(description="Which principal this stakeholder tends to side with.")
+
+
+class IssueOut(BaseModel):
+    name: str
+    description: str
+    importance: Level
+
+
+class AnalystOut(BaseModel):
+    title: str = Field(description="A short title for the case, at most eight words.")
+    summary: str = Field(description="The situation in two or three plain sentences.")
+    principal_1: PartyOut
+    principal_2: PartyOut
+    materials_written_for: Literal["principal_1", "principal_2"] = Field(
+        description="Whose perspective the private materials are written for (the person preparing)."
+    )
+    documents: list[DocumentLabelOut]
+    facts: list[FactOut] = Field(description="12 to 25 facts that matter most, including notable rumors.")
+    stakeholders: list[StakeholderOut] = Field(description="2 to 6 actors beyond the two principals.")
+    issues: list[IssueOut] = Field(description="2 to 4 issues to be negotiated.")
+
+
+# ---------------------------------------------------------------------------
+# Experiments (Step 1: Explore)
+# ---------------------------------------------------------------------------
+
+
+class CounterpartProfile(BaseModel):
+    id: str
+    label: str
+    summary: str
+    priorities: list[str] = []
+    red_lines: list[str] = []
+    batna: str = ""
+    style: str = ""
+    plausibility: Level = "medium"
+    basis: str = ""
+
+
+class Strategy(BaseModel):
+    id: str
+    name: str
+    summary: str
+    moves: list[str] = []
+    hypothesis: str = ""
+    source: Literal["designer", "user_test"] = "designer"
+
+
+class SimOutcome(BaseModel):
+    end_reason: EndReason
+    agreement_terms: str | None = None
+    rounds: int = 0
+
+
+class Experiment(BaseModel):
+    id: str
+    strategy_id: str
+    profile_id: str
+    opening: Literal["user", "counterpart"] = "user"
+    run_id: str | None = None
+    status: ExperimentStatus = "queued"
+    current_round: int = 0
+    outcome: SimOutcome | None = None
+    error: str | None = None
+
+
+class ProfileOut(BaseModel):
+    label: str = Field(description="Two to four words, e.g. 'Cautious protector'.")
+    summary: str = Field(description="Who the counterpart is under this hypothesis, in two sentences.")
+    priorities: list[str]
+    red_lines: list[str]
+    batna: str
+    style: str
+    plausibility: Level
+    basis: str = Field(description="Which shared materials make this hypothesis plausible.")
+
+
+class StrategyOut(BaseModel):
+    name: str = Field(description="Two to five words.")
+    summary: str = Field(description="The approach in one or two sentences.")
+    moves: list[str] = Field(description="Three to five concrete moves the negotiator will make.")
+    hypothesis: str = Field(description="What running this strategy will tell us.")
+
+
+class DesignerOut(BaseModel):
+    profiles: list[ProfileOut] = Field(description="3 or 4 distinct hypotheses about the counterpart's hidden brief.")
+    strategies: list[StrategyOut] = Field(description="4 to 6 diverse strategies for the user's side.")
+
+
+class BriefMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    text: str
+
+
+class BriefReplyOut(BaseModel):
+    reply: str = Field(description="Two or three short sentences.")
+
+
+# ---------------------------------------------------------------------------
+# Synthesis
+# ---------------------------------------------------------------------------
+
+
+class Confidence(BaseModel):
+    score: int | None  # None when flagged
+    band: Literal["low", "medium", "high", "flagged"]
+    k: int
+    n: int
+    profiles_covered: int
+    profiles_total: int
+    doc_evidence: float
+    early_read: bool = False
+    explanation: str
+
+
+class Insight(BaseModel):
+    id: str
+    kind: InsightKind
+    statement: str
+    detail: str = ""
+    supporting: list[str] = []  # experiment ids
+    contradicting: list[str] = []
+    citations: list[Citation] = []
+    confidence: Confidence
+
+
+class StrategySummary(BaseModel):
+    strategy_id: str
+    takeaway: str
+    deals: int = 0
+    total: int = 0
+
+
+class Synthesis(BaseModel):
+    headline: str
+    insights: list[Insight]
+    strategies: list[StrategySummary]
+
+
+class SimLabelOut(BaseModel):
+    experiment_id: str
+    label: SimLabel
+
+
+class InsightOut(BaseModel):
+    kind: InsightKind
+    statement: str = Field(description="One sentence the user should remember.")
+    detail: str = Field(description="Two or three sentences of explanation with specifics from the simulations.")
+    sim_labels: list[SimLabelOut] = Field(description="One label for every experiment.")
+    doc_relation: DocRelation = Field(
+        description="supported: the documents directly back it. premise: they back its premise. none: no document "
+        "evidence. contradicted: the documents contradict it."
+    )
+    citations: list[CitationOut]
+
+
+class StrategySummaryOut(BaseModel):
+    strategy_id: str
+    takeaway: str = Field(description="One sentence on how this strategy fared and why.")
+
+
+class SynthesisOut(BaseModel):
+    headline: str = Field(description="The single most important conclusion, one sentence.")
+    insights: list[InsightOut] = Field(description="8 to 14 insights across all kinds.")
+    strategies: list[StrategySummaryOut]
+
+
+# ---------------------------------------------------------------------------
+# Quiz (Step 2)
+# ---------------------------------------------------------------------------
+
+
+class SourceRef(BaseModel):
+    type: Literal["doc", "sim"]
+    doc_id: str | None = None
+    quote: str | None = None
+    verified: bool = False
+    experiment_id: str | None = None
+    round: int | None = None
+
+
+class QuizQuestion(BaseModel):
+    id: str
+    kind: Literal["true_false", "single_choice"]
+    topic: Literal["fact", "rumor", "counterpart", "insight", "unknown"]
+    prompt: str
+    options: list[str]
+    correct_index: int
+    explanation: str
+    sources: list[SourceRef] = []
+
+
+class QuizAnswer(BaseModel):
+    question_id: str
+    choice: int
+    correct: bool
+    answered_at: datetime = Field(default_factory=utcnow)
+
+
+class Quiz(BaseModel):
+    questions: list[QuizQuestion]
+    answers: list[QuizAnswer] = []
+
+
+class SourceRefOut(BaseModel):
+    type: Literal["doc", "sim"]
+    doc_id: str = Field(description="For type 'doc': the document id. Otherwise empty.")
+    quote: str = Field(description="For type 'doc': a short verbatim quote. Otherwise empty.")
+    experiment_id: str = Field(description="For type 'sim': the experiment id. Otherwise empty.")
+    round: int = Field(description="For type 'sim': the round number. Otherwise 0.")
+
+
+class QuizQuestionOut(BaseModel):
+    kind: Literal["true_false", "single_choice"]
+    topic: Literal["fact", "rumor", "counterpart", "insight", "unknown"]
+    prompt: str
+    options: list[str] = Field(description="For true_false exactly ['True', 'False']. For single_choice 3 or 4 options.")
+    correct_index: int
+    explanation: str = Field(description="Two sentences: why the answer is right and what to do with it.")
+    sources: list[SourceRefOut]
+
+
+class QuizOut(BaseModel):
+    questions: list[QuizQuestionOut] = Field(description="8 to 12 questions, most important first.")
+
+
+class AnswerIn(BaseModel):
+    question_id: str
+    choice: int
+
+
+# ---------------------------------------------------------------------------
+# Graph (Step 3)
+# ---------------------------------------------------------------------------
+
+NodeKind = Literal["principal", "stakeholder", "issue", "batna"]
+EdgeKind = Literal["influence", "coalition"]
+
+
+class GraphNode(BaseModel):
+    id: str
+    kind: NodeKind
+    label: str
+    owner: PrincipalKey | None = None  # principals and BATNAs
+    size: float  # 0..1: power, importance or strength
+    leaning: float = 0.0  # -1 (p1) .. +1 (p2)
+    grounded: bool = True
+    note: str = ""
+    x: float = 0.5  # set by graph_layout, normalized
+    y: float = 0.5
+
+
+class GraphEdge(BaseModel):
+    id: str
+    kind: EdgeKind
+    source: str
+    target: str
+    strength: float  # 0..1
+    grounded: bool = True
+
+
+class DealStrip(BaseModel):
+    # 0 = the user's ideal outcome, 1 = the counterpart's ideal outcome.
+    user_walkaway: float
+    counterpart_band: tuple[float, float]
+    predicted: float
+    user_walkaway_label: str = ""
+    counterpart_band_label: str = ""
+    predicted_label: str = ""
+
+
+class GraphState(BaseModel):
+    user_side: PrincipalKey
+    nodes: list[GraphNode]
+    edges: list[GraphEdge]
+    deal: DealStrip
+
+
+class InfluenceOut(BaseModel):
+    source: str = Field(description="Stakeholder or principal name exactly as listed.")
+    target: str = Field(description="Stakeholder or principal name exactly as listed.")
+    strength: Level
+    grounded: bool = Field(description="True if the documents show this influence, false if inferred from simulations.")
+
+
+class IssueSplitOut(BaseModel):
+    issue: str = Field(description="Issue name exactly as listed.")
+    likely_winner: Leaning = Field(description="Which principal is predicted to get their way on this issue.")
+
+
+class GraphOut(BaseModel):
+    influences: list[InfluenceOut] = Field(description="3 to 10 directed influence links.")
+    coalitions: list[list[str]] = Field(description="Pairs of names predicted to act together. Often empty.")
+    issue_splits: list[IssueSplitOut]
+    batna_strength_p1: Level
+    batna_strength_p2: Level
+    user_walkaway: float = Field(description="0 = user's ideal, 1 = counterpart's ideal. The user's walk-away point.")
+    counterpart_band_low: float
+    counterpart_band_high: float
+    predicted_outcome: float
+    user_walkaway_label: str = Field(description="At most six words.")
+    counterpart_band_label: str = Field(description="At most six words.")
+    predicted_label: str = Field(description="At most six words.")
+
+
+# ---------------------------------------------------------------------------
+# Strategy tests (Step 3)
+# ---------------------------------------------------------------------------
+
+
+class NodeChange(BaseModel):
+    node_id: str
+    leaning_after: float | None = None
+    size_after: float | None = None
+    badge: str
+    reason: str = ""
+
+
+class CounterArgument(BaseModel):
+    text: str
+    experiment_id: str | None = None
+    round: int | None = None
+
+
+class Prediction(BaseModel):
+    summary: str
+    changes: list[NodeChange]
+    counter_arguments: list[CounterArgument]
+    deals: int
+    total: int
+    typical_terms: str
+    after: GraphState
+    confidence: Confidence
+
+
+class StrategyTest(BaseModel):
+    id: str
+    text: str
+    created_at: datetime = Field(default_factory=utcnow)
+    status: StrategyTestStatus = "matching"
+    strategy: Strategy | None = None
+    match_rationale: str = ""
+    reused_experiment_ids: list[str] = []
+    experiment_ids: list[str] = []
+    prediction: Prediction | None = None
+    error: str | None = None
+
+
+class MatchOut(BaseModel):
+    matching_experiment_ids: list[str] = Field(description="Experiments whose strategy shares the core moves. May be empty.")
+    same_core_moves: bool
+    rationale: str = Field(description="One sentence.")
+    strategy: StrategyOut = Field(description="The user's idea restated as a strategy.")
+
+
+class NodeChangeOut(BaseModel):
+    node_id: str = Field(description="A node id exactly as listed.")
+    leaning_after: Leaning | None = None
+    size_after: Level | None = None
+    badge: str = Field(description="At most five words, e.g. 'Mayor: opposed to neutral'.")
+    reason: str = Field(description="One sentence, citing what happened in the simulations.")
+
+
+class CounterArgumentOut(BaseModel):
+    text: str = Field(description="The objection as the counterpart put it, in one or two sentences.")
+    experiment_id: str
+    round: int
+
+
+class PredictionOut(BaseModel):
+    summary: str = Field(description="Two sentences: what this strategy does to the negotiation.")
+    changes: list[NodeChangeOut] = Field(description="Only nodes that actually change. At most six.")
+    counter_arguments: list[CounterArgumentOut] = Field(description="Up to four main objections.")
+    typical_terms: str = Field(description="One sentence on the usual outcome.")
+    predicted_outcome_after: float = Field(description="New deal position: 0 = user's ideal, 1 = counterpart's ideal.")
+    predicted_label_after: str = Field(description="At most six words.")
+    sim_labels: list[SimLabelOut] = Field(
+        description="For each listed experiment: does it support the claim that this strategy improves the user's outcome?"
+    )
+    doc_relation: DocRelation
+    citations: list[CitationOut]
+
+
+class StrategyIn(BaseModel):
+    text: str = Field(min_length=3, max_length=2000)
+
+
+# ---------------------------------------------------------------------------
+# Case record
+# ---------------------------------------------------------------------------
+
+
+class ExploreSettings(BaseModel):
+    n_sims: int = Field(default=8, ge=2, le=16)
+    max_rounds: int = Field(default=6, ge=2, le=12)
+
+
+class Case(BaseModel):
+    id: str
+    created_at: datetime = Field(default_factory=utcnow)
+    status: CaseStatus = "analyzing"
+    phase_detail: str = ""
+    documents: list[CaseDocument] = []
+    skipped_files: list[str] = []
+    model: CaseModel | None = None
+    user_side: PrincipalKey = "p1"
+    brief: list[BriefMessage] = []
+    settings: ExploreSettings = Field(default_factory=ExploreSettings)
+    profiles: list[CounterpartProfile] = []
+    strategies: list[Strategy] = []
+    experiments: list[Experiment] = []
+    synthesis: Synthesis | None = None
+    quiz: Quiz | None = None
+    graph: GraphState | None = None
+    strategy_tests: list[StrategyTest] = []
+    costs: list[CostEntry] = []
+    sim_costs_usd: float = 0.0
+    error: str | None = None
+
+    def doc(self, doc_id: str) -> CaseDocument | None:
+        return next((d for d in self.documents if d.id == doc_id), None)
+
+    @property
+    def counterpart_side(self) -> PrincipalKey:
+        return other_principal(self.user_side)
+
+    @property
+    def total_usd(self) -> float:
+        return sum(c.usd for c in self.costs) + self.sim_costs_usd
+
+
+class CaseListItem(BaseModel):
+    id: str
+    created_at: datetime
+    title: str
+    status: CaseStatus
+    user_name: str | None
+    counterpart_name: str | None
+    documents: int
+    total_usd: float
+
+
+class SideIn(BaseModel):
+    side: PrincipalKey
+
+
+class BriefIn(BaseModel):
+    text: str = Field(min_length=1, max_length=4000)
