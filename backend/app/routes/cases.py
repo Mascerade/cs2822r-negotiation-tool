@@ -129,6 +129,14 @@ async def case_events(
     )
 
 
+@router.post("/{case_id}/retry", response_model=Case)
+async def retry(case_id: str, request: Request) -> Case:
+    try:
+        return await _controller(request, case_id).retry()
+    except CaseStateError as exc:
+        raise _conflict(exc) from exc
+
+
 @router.post("/{case_id}/side", response_model=Case)
 async def set_side(case_id: str, body: SideIn, request: Request) -> Case:
     try:

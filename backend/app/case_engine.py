@@ -159,6 +159,19 @@ class CaseController:
         apply_analysis(self.case, out)
         await self._set_status("ready")
 
+    async def retry(self) -> Case:
+        """After an error: redo the analysis if it never finished, otherwise go back to ready to explore again."""
+        self._require("error")
+        self.case.error = None
+        if self.case.model is None:
+            self.start_analysis()
+            return self.case
+        self.case.profiles, self.case.strategies, self.case.experiments = [], [], []
+        self.case.synthesis, self.case.quiz, self.case.graph = None, None, None
+        self.case.quiz_status = self.case.graph_status = "pending"
+        await self._set_status("ready")
+        return self.case
+
     async def set_side(self, side: PrincipalKey) -> Case:
         self._require("ready")
         self.case.user_side = side

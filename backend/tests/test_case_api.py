@@ -277,3 +277,31 @@ def test_recover_marks_interrupted_work():
     assert case.status == "error"
     assert case.experiments[0].status == "error"
     assert case.quiz_status == "error"
+
+
+def test_retry_after_a_failed_analysis(tmp_path):
+    factory = Factory()
+    calls = {"n": 0}
+
+    def flaky_analyst(system, user):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise RuntimeError("gateway hiccup")
+        from app import demo_case
+
+        return demo_case.analyst(system, user)
+
+    from app.case_schemas import AnalystOut
+
+    def make():
+        llm = factory()
+        llm.overrides[AnalystOut] = flaky_analyst
+        return llm
+
+    app = create_app(llm_factory=make, store=RunStore(tmp_path), case_store=CaseStore(tmp_path))
+    with TestClient(app) as client:
+        created = _upload(client).json()
+        failed = _wait(client, created["id"], lambda c: c["status"] == "error")
+        assert "gateway hiccup" in failed["error"]
+        assert client.post(f"/api/cases/{created['id']}/retry").status_code == 200
+        _wait(client, created["id"], lambda c: c["status"] == "ready")
