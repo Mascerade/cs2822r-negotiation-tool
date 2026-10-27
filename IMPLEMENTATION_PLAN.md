@@ -28,7 +28,7 @@ These apply across stages.
   - `/cases/:id`: the three steps behind a segmented control
   - `/cases/:id/sims/:runId`: the existing chat view, restyled
 
-  Graph rendering uses `@xyflow/react` with `motion` for the before/after morph (check the current versions with `npm view` when they are added). Voice input uses the browser's Web Speech API and the mic button is hidden where it isn't supported, so no new backend dependency is needed.
+  The map is plain SVG with a small tween hook for the before/after morph. (The original plan named `@xyflow/react` and `motion`; with a fixed, read-only layout of about 20 nodes they would have added dependencies without adding capability.) Voice input uses the browser's Web Speech API and the mic button is hidden where it isn't supported, so no new backend dependency is needed.
 
 ## Stage 1: Case foundation (backend)
 
@@ -57,7 +57,7 @@ These apply across stages.
 
 **Commits**: case schemas; case store; citation verification; `structured()` on the LLM protocol plus fake and demo; analyst prompt and the analysis phase; case routes and SSE; side switch.
 
-**Status**: Not Started
+**Status**: Complete. Also added `POST /api/cases/{id}/retry` so a failed analysis or exploration can be retried without a restart.
 
 ## Stage 2: Exploration engine (backend)
 
@@ -88,7 +88,7 @@ These apply across stages.
 
 **Commits**: confidence module; experiment matrix; designer prompt and phase; run adapter and `analyze=False`; parallel runner; synthesizer prompt and phase with the scoring hookup; brief chat; cost estimate.
 
-**Status**: Not Started
+**Status**: Complete.
 
 ## Stage 3: Step 1 UI (Explore)
 
@@ -108,7 +108,7 @@ These apply across stages.
 
 **Commits**: tokens and global styles; case API client and `useCase` SSE hook; app shell and routes; drop canvas; review screen; brief chat and mic; explore grid; sim drill-down restyle; results view; remove v1 setup UI.
 
-**Status**: Not Started
+**Status**: Complete. Verified in the browser in demo mode, at desktop and phone widths. The v1 `/api/documents` endpoint was removed too.
 
 ## Stage 4: Step 2 (Learn)
 
@@ -130,7 +130,7 @@ These apply across stages.
 
 **Commits**: quiz schema and prompt; generation phase and routes; answer recording; quiz card UI; summary and review.
 
-**Status**: Not Started
+**Status**: Complete. Quiz generation and answer recording landed with the Stage 2 engine; the UI is verified in demo mode.
 
 ## Stage 5: Step 3 (Strategize)
 
@@ -144,7 +144,7 @@ These apply across stages.
   - otherwise runs new sims against the most plausible profiles: an early read at 3, continuing to 6 unless stopped
   - predicts the graph delta, counter-arguments, outcome distribution and confidence
 - **UI**:
-  - the map renders with xyflow; nodes cannot be dragged or connected
+  - the map renders as read-only SVG
   - a 600 to 800 ms morph with a Before/After toggle; delta badges, ghosts for moved nodes, the sliding outcome dot
   - a side panel with the changes, counter-arguments and confidence
   - a history of tested strategies, and suggestion chips
@@ -165,7 +165,7 @@ These apply across stages.
 
 **Commits**: graph schema and prompt; layout module; baseline generation; matcher; strategy runner; predictor; map component; morph and toggle; side panel and history.
 
-**Status**: Not Started
+**Status**: Complete. Backend landed with the Stage 2 engine; the map, morph and panel are verified in demo mode.
 
 ## Stage 6: Hardening and handoff
 
@@ -179,4 +179,4 @@ These apply across stages.
 
 **Tests**: the full backend suite, frontend build and lint, and a manual end-to-end walkthrough on the reference case.
 
-**Status**: Not Started
+**Status**: In progress. Docs are updated and dead v1 code removed. Still to do: the first real run on the reference case, which needs `api-key.json`, and prompt tuning from what that run shows. Delete this file after that.

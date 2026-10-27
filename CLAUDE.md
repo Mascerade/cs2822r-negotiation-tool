@@ -1,19 +1,17 @@
 # CLAUDE.md
 
-NegotiAItor: two Haiku agents negotiate from the user's case documents, then a Sonnet observer analyzes the run for the role the user will play. `PLAN.md` holds the original brief; `README.md` covers setup and providers.
-
-**v2 redesign in progress** on branch `redesign/three-step`: `VISION.md` defines the product (Explore, Learn, Strategize) and `IMPLEMENTATION_PLAN.md` tracks the stages. Where they conflict with the v1 notes below, they win.
+NegotiAItor helps someone prepare for a real two-party negotiation in three steps: Explore (Sonnet reads the user's materials, then many Haiku-vs-Haiku simulations try strategies against sampled guesses about the counterpart), Learn (a quiz), and Strategize (a read-only map plus strategy tests). `VISION.md` defines the product, `docs/V2_GUIDE.md` explains how it works, `README.md` covers setup. `PLAN.md` is the original v1 brief.
 
 ## Hard rules
 
 - **Never read `api-key.json`** (no `cat`, Read, grep, or printing its contents or the key). Code may load it through `config.load_api_key()`. When a script needs the key, go through that function and never print the value.
 - `negotiation-docs/` holds case materials that may not be ours to share. Don't commit them.
 - Lean toward asking the user questions when a decision is theirs to make.
-- Any run against the real API costs money (about $0.30 for 3 rounds). Say so before starting one, and prefer the fake LLM or demo mode.
+- Any run against the real API costs money (exploring a case is roughly $1 to $1.50; a strategy test up to about $0.60). Say so before starting one, and prefer the fake LLM or demo mode.
 
 ## Commands
 
-Python lives in the `cs2822r` conda env (`/Users/kojo/miniconda3/envs/cs2822r/bin/python`).
+Python lives in the `cs2822r` conda env where available, otherwise in `backend/.venv` (Python 3.12).
 
 ```bash
 # Backend, run from backend/
@@ -29,6 +27,17 @@ npm run lint     # oxlint; keep it warning-free
 
 ## Backend layout (`backend/app/`)
 
+v2 case pipeline:
+
+- `case_engine.py`: `CaseController` runs everything for one case (analysis, exploration, quiz and map generation, strategy tests) as asyncio tasks with an append-only event log for SSE, like `RunController`. `CaseRegistry` loads cases on demand.
+- `case_schemas.py`: `*Out` models are what Sonnet returns (categorical labels); the rest is what we store (numbers computed in code). `frontend/src/api/caseTypes.ts` mirrors the stored models by hand.
+- `case_prompts.py`: all v2 prompt text. `case_builders.py` turns `*Out` objects into stored state: verifies citations, assigns ids, drops unknown references, scores confidence.
+- `experiments.py`: the experiment matrix, the adapter from (strategy, profile) to a v1 `RunSetup`, and cost estimates. `confidence.py`, `citations.py` and `graph_layout.py` are pure and fully tested.
+- `demo_case.py`: canned structured outputs shared by demo mode and the test fake.
+- `routes/cases.py`: `/api/cases`. Simulations are ordinary runs, so `/api/runs/{id}` serves the drill-down.
+
+The v1 engine, which every simulation runs on:
+
 - `engine.py`: `RunController` runs one negotiation as an asyncio task and appends every state change to an event log. SSE clients replay that log from `Last-Event-ID`. `RunRegistry` builds a new LLM client for each run.
 - `prompts.py`: all prompt text.
 - `llm.py`: the `LLM` protocol plus `AnthropicLLM` (the only code that calls the API) and `HarvardBedrockClient`. `demo_llm.py` and `tests/fakes.py` implement the same protocol.
@@ -36,6 +45,9 @@ npm run lint     # oxlint; keep it warning-free
 - `schemas.py` defines the shared types; `frontend/src/api/types.ts` mirrors it by hand. Update both together, and update the event reducer in `frontend/src/api/useRun.ts` when you add an event type.
 
 ## Invariants that are easy to break
+
+- **Code decides, the model labels.** Sonnet never outputs a confidence number, a coordinate or the experiment matrix. It labels evidence (supports / contradicts / not testable, how the documents relate); `confidence.py` turns that into the score defined in `VISION.md`, and `test_confidence.py` pins the worked examples.
+- **The adapter keeps each side's information private.** In `build_run_setup`, role `a` is always the user (their private docs plus the strategy) and role `b` the counterpart (shared docs plus the profile). `test_experiments.py` checks neither leaks.
 
 - **Negotiator message lists must stay append-only.** `negotiator_messages()` has to produce, for turn N+1, an exact extension of turn N's list; otherwise the prompt cache stops hitting. Don't put per-turn state (timestamps, the "current" proposal) into earlier messages. A test enforces this: `test_message_prefix_is_stable_between_turns`.
 - **Each agent sees only its own material.** It gets its private docs, the shared docs, and coach notes addressed to it. The observer sees everything. Thinking blocks are replayed only to the agent that produced them, and they're required alongside its tool calls because Haiku runs with `budget_tokens` thinking.
@@ -55,7 +67,8 @@ These were tested live on 2026-09-30:
 
 - React + TypeScript + SASS **CSS modules** with **BEM** names. Each component has its own folder with `Component.tsx` and `Component.module.scss`. Access classes as `styles['block__element--modifier']` and combine them with `cx()`.
 - Shared tokens and mixins live in `src/styles/_tokens.scss` and `_mixins.scss`; pull them in with `@use`. No Tailwind, no `!important`, and no deprecated Sass color functions (use `sass:color`).
-- Visual language: the two sides face each other across a centre line. Side A is steel blue, side B is brass, the observer is violet, and a gold star marks the user's role. Labels use sentence case, never all caps.
+- Visual language: quiet and minimal (Apple / Notion). The user's side is muted blue, the counterpart muted amber, neutral is gray, and there is one accent for actions. The platform's own font, generous whitespace, one primary action per screen. Labels use sentence case, never all caps.
+- The map is plain SVG drawn from the backend's normalized layout (`graph_layout.py`); `lib/useTween.ts` animates the before/after morph. No graph library.
 
 ## Git
 
