@@ -4,7 +4,7 @@ import asyncio
 import json
 from collections.abc import AsyncIterator
 
-from fastapi import APIRouter, Header, HTTPException, Request, UploadFile
+from fastapi import APIRouter, Header, HTTPException, Query, Request, UploadFile
 from fastapi.responses import StreamingResponse
 
 from .. import config
@@ -111,8 +111,10 @@ async def case_events(
     case_id: str, request: Request, after: int = -1, last_event_id: str | None = Header(default=None)
 ) -> StreamingResponse:
     controller = _controller(request, case_id)
-    if last_event_id is not None and last_event_id.isdigit():
-        after = max(after, int(last_event_id))
+    if last_event_id is not None:
+        epoch, _, index = last_event_id.partition(":")
+        # An id from another epoch belongs to a controller that no longer exists: replay everything.
+        after = max(after, int(index)) if epoch == controller.epoch and index.isdigit() else -1
 
     async def stream() -> AsyncIterator[str]:
         yield "retry: 2000\n\n"
@@ -122,7 +124,7 @@ async def case_events(
             if event is None:
                 yield ": keep-alive\n\n"
                 continue
-            yield f"id: {event['id']}\ndata: {json.dumps(event)}\n\n"
+            yield f"id: {controller.epoch}:{event['id']}\ndata: {json.dumps(event)}\n\n"
 
     return StreamingResponse(
         stream(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
@@ -151,15 +153,21 @@ async def brief(case_id: str, body: BriefIn, request: Request) -> list[BriefMess
         return await _controller(request, case_id).brief(body.text)
     except CaseStateError as exc:
         raise _conflict(exc) from exc
+    except Exception as exc:  # noqa: BLE001 - an API failure; nothing was recorded
+        raise HTTPException(502, f"Couldn't get a reply: {exc}") from exc
 
 
 @router.get("/{case_id}/estimate")
-async def estimate(case_id: str, request: Request, n_sims: int = 8, max_rounds: int = 6) -> dict[str, float]:
+async def estimate(
+    case_id: str,
+    request: Request,
+    n_sims: int = Query(default=8, ge=2, le=16),
+    max_rounds: int = Query(default=6, ge=2, le=12),
+) -> dict[str, float]:
     case = _controller(request, case_id).case
-    settings = ExploreSettings(n_sims=n_sims, max_rounds=max_rounds)
     return {
-        "explore_usd": round(estimate_explore_usd(case, settings.n_sims, settings.max_rounds), 2),
-        "strategy_usd": round(estimate_strategy_usd(case, settings.max_rounds), 2),
+        "explore_usd": round(estimate_explore_usd(case, n_sims, max_rounds), 2),
+        "strategy_usd": round(estimate_strategy_usd(case, max_rounds), 2),
     }
 
 
