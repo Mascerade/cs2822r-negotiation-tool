@@ -71,11 +71,14 @@ PRICING: dict[str, ModelPrice] = {
 
 
 def load_api_key() -> str:
-    """Read the Claude API key from the key file (`{"claude-key": "..."}`)."""
+    """Read the Claude API key from the key file (`{"claude-key": "..."}`), else from ANTHROPIC_API_KEY."""
     try:
         data = json.loads(KEY_FILE.read_text())
     except FileNotFoundError as exc:
-        raise RuntimeError(f"API key file not found at {KEY_FILE}") from exc
+        env_key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+        if env_key:
+            return env_key
+        raise RuntimeError(f"No API key: create {KEY_FILE} or set ANTHROPIC_API_KEY") from exc
     key = str(data.get("claude-key") or "").strip()
     if not key:
         raise RuntimeError(f'API key file {KEY_FILE} has no "claude-key" entry')
