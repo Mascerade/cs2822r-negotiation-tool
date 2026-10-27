@@ -2,32 +2,53 @@
 @use '../../styles/mixins' as *;
 
 .drop-canvas {
+  @include panel;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: $space-2;
-  padding: $space-8 $space-5;
-  border: 1.5px dashed $hairline-strong;
-  border-radius: $radius-xl;
-  background: $surface;
+  justify-content: center;
+  gap: $space-3;
+  min-height: 280px;
+  padding: $space-6;
+  outline: 2px dashed transparent;
+  outline-offset: -10px;
   text-align: center;
-  transition: border-color 200ms $ease, background-color 200ms $ease, transform 200ms $ease;
+  transition: background-color 200ms $ease, outline-color 200ms $ease, transform 200ms $ease;
 
   &--over {
-    border-color: $accent;
     background: $accent-tint;
+    outline-color: $accent;
     transform: scale(1.01);
   }
 
   &--busy {
-    opacity: 0.7;
+    pointer-events: none;
   }
 
   &__icon {
-    width: 44px;
-    height: 44px;
-    color: $accent;
-    margin-bottom: $space-2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: $surface;
+    color: $text;
+    box-shadow: $shadow-soft;
+
+    svg {
+      width: 24px;
+      height: 24px;
+    }
+  }
+
+  &__spinner {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid $hairline;
+    border-top-color: $text;
+    animation: spin 900ms linear infinite;
   }
 
   &__title {
@@ -35,18 +56,32 @@
     letter-spacing: -0.015em;
   }
 
-  &__hint {
-    @include hint;
-    max-width: 26rem;
-  }
-
   &__actions {
     display: flex;
     gap: $space-2;
-    margin-top: $space-3;
-  }
+    @include caption;
 
-  &__pick {
-    @include button-secondary;
+    button {
+      border: 0;
+      background: none;
+      padding: 0;
+      font: inherit;
+      color: $accent;
+      cursor: pointer;
+
+      &:hover {
+        text-decoration: underline;
+      }
+
+      &:focus-visible {
+        @include focus-ring;
+      }
+    }
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
   }
 }

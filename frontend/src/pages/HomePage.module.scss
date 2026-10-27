@@ -3,23 +3,19 @@
 
 .home {
   @include page;
-  padding-top: $space-8;
-
-  &__hero {
-    text-align: center;
-    margin-bottom: $space-6;
-  }
+  padding-top: 12vh;
 
   &__title {
-    font: 700 #{$text-3xl}/1.1 $font-display;
-    letter-spacing: -0.03em;
+    font: 700 #{$text-3xl}/1.05 $font-display;
+    letter-spacing: -0.035em;
+    text-align: center;
   }
 
   &__lede {
-    max-width: 32rem;
-    margin: $space-3 auto 0;
-    font: 400 #{$text-lg}/1.5 $font-ui;
+    margin: $space-3 0 $space-7;
+    font: 400 #{$text-xl}/1.4 $font-ui;
     color: $text-secondary;
+    text-align: center;
   }
 
   &__error {
@@ -29,35 +25,20 @@
     font-size: $text-sm;
   }
 
-  &__recent {
-    margin-top: $space-7;
-  }
-
-  &__recent-title {
-    @include eyebrow;
-    margin-bottom: $space-2;
-  }
-
   &__list {
     list-style: none;
-    margin: 0;
+    margin: $space-7 0 0;
     padding: 0;
-    @include card;
-    overflow: hidden;
   }
 
   &__item {
     display: flex;
     align-items: center;
     gap: $space-3;
-    padding: 0 $space-4;
+    border-top: 1px solid $hairline;
 
-    & + & {
-      border-top: 1px solid $hairline;
-    }
-
-    &:hover {
-      background: $surface-hover;
+    &:last-child {
+      border-bottom: 1px solid $hairline;
     }
   }
 
@@ -65,36 +46,53 @@
     flex: 1;
     min-width: 0;
     display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: $space-3 0;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: $space-4;
+    padding: $space-4 0;
     text-decoration: none;
+
+    &:hover .home__item-title {
+      color: $accent;
+    }
   }
 
   &__item-title {
-    font: 500 #{$text-md}/1.3 $font-ui;
+    font: 500 #{$text-lg}/1.3 $font-ui;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
   &__item-meta {
-    font: 400 #{$text-sm}/1.3 $font-ui;
-    color: $text-tertiary;
-  }
-
-  &__status {
-    font: 400 #{$text-sm}/1.3 $font-ui;
-    color: $text-secondary;
+    @include caption;
+    white-space: nowrap;
   }
 
   &__delete {
-    @include button-quiet;
+    display: inline-flex;
+    padding: 6px;
+    border: 0;
+    border-radius: $radius-sm;
+    background: none;
     color: $text-tertiary;
+    cursor: pointer;
     opacity: 0;
+    transition: opacity 150ms $ease;
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    &:hover {
+      color: $danger;
+      background: $danger-tint;
+    }
 
     &:focus-visible {
       opacity: 1;
+      @include focus-ring;
     }
   }
 

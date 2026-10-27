@@ -59,44 +59,27 @@ export function DropCanvas({ busy, onFiles }: Props) {
       onDragLeave={() => setOver(false)}
       onDrop={onDrop}
     >
-      <svg className={styles['drop-canvas__icon']} viewBox="0 0 48 48" aria-hidden="true">
-        <path
-          d="M14 30v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6M24 10v20M16 18l8-8 8 8"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-      <p className={styles['drop-canvas__title']}>{busy ? 'Uploading…' : 'Drop everything you have'}</p>
-      <p className={styles['drop-canvas__hint']}>
-        Briefs, background, news, chats. Whole folders work. PDF, Word, text or Markdown.
+      <span className={styles['drop-canvas__icon']} aria-hidden="true">
+        {busy ? (
+          <span className={styles['drop-canvas__spinner']} />
+        ) : (
+          <svg viewBox="0 0 24 24">
+            <path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 19h14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        )}
+      </span>
+      <p className={styles['drop-canvas__title']}>{busy ? 'Uploading' : 'Drop files or a folder'}</p>
+      <p className={styles['drop-canvas__actions']}>
+        <button type="button" disabled={busy} onClick={() => fileInput.current?.click()}>
+          Browse files
+        </button>
+        <span aria-hidden="true">·</span>
+        <button type="button" disabled={busy} onClick={() => folderInput.current?.click()}>
+          Browse folder
+        </button>
       </p>
-      <div className={styles['drop-canvas__actions']}>
-        <button type="button" className={styles['drop-canvas__pick']} disabled={busy} onClick={() => fileInput.current?.click()}>
-          Choose files
-        </button>
-        <button type="button" className={styles['drop-canvas__pick']} disabled={busy} onClick={() => folderInput.current?.click()}>
-          Choose a folder
-        </button>
-      </div>
-      <input
-        ref={fileInput}
-        type="file"
-        multiple
-        accept=".pdf,.docx,.txt,.md"
-        hidden
-        onChange={() => pick(fileInput.current)}
-      />
-      <input
-        ref={folderInput}
-        type="file"
-        multiple
-        hidden
-        onChange={() => pick(folderInput.current)}
-        {...{ webkitdirectory: '' }}
-      />
+      <input ref={fileInput} type="file" multiple accept=".pdf,.docx,.txt,.md" hidden onChange={() => pick(fileInput.current)} />
+      <input ref={folderInput} type="file" multiple hidden onChange={() => pick(folderInput.current)} {...{ webkitdirectory: '' }} />
     </div>
   )
 }

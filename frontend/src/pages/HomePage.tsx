@@ -1,20 +1,17 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../api/client'
-import type { CaseListItem } from '../api/caseTypes'
+import { STAGES, type CaseListItem } from '../api/caseTypes'
 import { AppShell } from '../components/AppShell/AppShell'
 import { DropCanvas } from '../components/DropCanvas/DropCanvas'
 import { formatDate } from '../lib/format'
 import styles from './HomePage.module.scss'
 
-const STATUS: Record<CaseListItem['status'], string> = {
-  analyzing: 'Reading',
-  ready: 'Ready to explore',
-  designing: 'Exploring',
-  simulating: 'Exploring',
-  synthesizing: 'Exploring',
-  explored: 'Ready',
-  error: 'Needs attention',
+function progress(c: CaseListItem): string {
+  if (c.status === 'error') return 'Needs attention'
+  if (c.status === 'analyzing') return 'Reading'
+  if (c.stage === 'explore' && c.status !== 'explored' && c.status !== 'ready') return 'Exploring'
+  return `Step ${STAGES.indexOf(c.stage) + 1} of 3`
 }
 
 export function HomePage() {
@@ -27,7 +24,7 @@ export function HomePage() {
     api
       .listCases()
       .then(setCases)
-      .catch(() => setError("Couldn't reach the backend. Is it running on port 8000?"))
+      .catch(() => setError("Can't reach the server."))
 
   useEffect(() => {
     load()
@@ -56,50 +53,35 @@ export function HomePage() {
 
   return (
     <AppShell>
-      <div className={styles['home']}>
-        <header className={styles['home__hero']}>
-          <h1 className={styles['home__title']}>Prepare for your negotiation.</h1>
-          <p className={styles['home__lede']}>
-            Drop in your materials. We'll play it out many ways, teach you what matters, and let you test your own
-            moves.
-          </p>
-        </header>
+      <div className={styles.home}>
+        <h1 className={styles.home__title}>Prepare to negotiate.</h1>
+        <p className={styles.home__lede}>Drop your materials. We'll handle the rest.</p>
 
         <DropCanvas busy={uploading} onFiles={upload} />
         {error && (
-          <p className={styles['home__error']} role="alert">
+          <p className={styles.home__error} role="alert">
             {error}
           </p>
         )}
 
         {cases.length > 0 && (
-          <section className={styles['home__recent']} aria-labelledby="recent-title">
-            <h2 id="recent-title" className={styles['home__recent-title']}>
-              Recent
-            </h2>
-            <ul className={styles['home__list']}>
-              {cases.map((c) => (
-                <li key={c.id} className={styles['home__item']}>
-                  <Link to={`/cases/${c.id}`} className={styles['home__link']}>
-                    <span className={styles['home__item-title']}>{c.title}</span>
-                    <span className={styles['home__item-meta']}>
-                      {c.user_name && c.counterpart_name ? `${c.user_name} and ${c.counterpart_name} · ` : ''}
-                      {formatDate(c.created_at)}
-                    </span>
-                  </Link>
-                  <span className={styles['home__status']}>{STATUS[c.status]}</span>
-                  <button
-                    type="button"
-                    className={styles['home__delete']}
-                    aria-label={`Delete ${c.title}`}
-                    onClick={() => remove(c.id)}
-                  >
-                    Delete
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <ul className={styles.home__list} aria-label="Recent">
+            {cases.map((c) => (
+              <li key={c.id} className={styles.home__item}>
+                <Link to={`/cases/${c.id}`} className={styles.home__link}>
+                  <span className={styles['home__item-title']}>{c.title}</span>
+                  <span className={styles['home__item-meta']}>
+                    {progress(c)} · {formatDate(c.created_at)}
+                  </span>
+                </Link>
+                <button type="button" className={styles.home__delete} aria-label={`Delete ${c.title}`} onClick={() => remove(c.id)}>
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     </AppShell>
