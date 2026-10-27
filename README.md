@@ -1,10 +1,10 @@
 # NegotiAItor
 
-Prepare for a real negotiation in three steps:
+Prepare for a real negotiation in three guided steps:
 
-1. **Explore.** Drop in everything you have. The app works out who the two sides are and what's true, then runs a batch of AI-vs-AI simulations that try different strategies against different guesses about the other side.
-2. **Learn.** A short true/false and multiple-choice quiz makes sure you know the facts, rumors and insights that matter. Wrong answers teach.
-3. **Strategize.** A map of the players shows who leans which way. Type a strategy, and the app predicts how the map changes, what objections you'll hear, and where a deal would land.
+1. **Explore.** Drop in your materials. AI simulations try many strategies against several guesses about the other side.
+2. **Learn.** A short quiz on what matters.
+3. **Strategize.** Test a move on a map of the players and see what changes.
 
 `docs/V2_GUIDE.md` explains how all of it works. `VISION.md` is the product definition.
 
