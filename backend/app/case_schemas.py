@@ -139,14 +139,14 @@ class CaseModel(BaseModel):
 
 class PartyOut(BaseModel):
     name: str
-    description: str = Field(description="One public sentence about who they are.")
-    interests: list[str] = Field(description="What this party wants, most important first.")
+    description: str = Field(description="Who they are, at most ten words.")
+    interests: list[str] = Field(description="Up to four goals, most important first, each at most eight words.")
     red_lines: list[str] = Field(
-        description="Limits stated in the materials. For a party whose private brief is missing, your best inference."
+        description="Up to four limits, each at most ten words. For a party whose brief is missing, your best inference."
     )
-    batna: str = Field(description="Their best alternative if no agreement is reached (stated or inferred).")
+    batna: str = Field(description="Their best alternative to a deal, at most 15 words.")
     unknowns: list[str] = Field(
-        description="Important things about this party that the materials do not reveal (empty if their brief is present)."
+        description="Up to four important unknowns, each at most ten words (empty if their brief is present)."
     )
 
 
@@ -156,11 +156,11 @@ class DocumentLabelOut(BaseModel):
         description="Whose private material this is, or 'shared' if both sides would have it."
     )
     kind: DocKind
-    summary: str = Field(description="One short line saying what the document is.")
+    summary: str = Field(description="What the document is, at most eight words.")
 
 
 class FactOut(BaseModel):
-    statement: str = Field(description="One atomic claim, in plain words.")
+    statement: str = Field(description="One atomic claim, at most 15 words.")
     status: FactStatus = Field(
         description="established: official or consistent across independent sources. single_source: one source only. "
         "disputed: sources conflict. debunked: a rumor another source credibly refutes."
@@ -171,21 +171,21 @@ class FactOut(BaseModel):
 
 class StakeholderOut(BaseModel):
     name: str
-    description: str
-    interests: list[str]
+    description: str = Field(description="At most ten words.")
+    interests: list[str] = Field(description="Up to three, each at most six words.")
     power: Level = Field(description="Ability to affect the outcome.")
     leaning: Leaning = Field(description="Which principal this stakeholder tends to side with.")
 
 
 class IssueOut(BaseModel):
-    name: str
-    description: str
+    name: str = Field(description="At most four words.")
+    description: str = Field(description="At most ten words.")
     importance: Level
 
 
 class AnalystOut(BaseModel):
-    title: str = Field(description="A short title for the case, at most eight words.")
-    summary: str = Field(description="The situation in two or three plain sentences.")
+    title: str = Field(description="A short title for the case, at most six words.")
+    summary: str = Field(description="The situation in one sentence, at most 25 words.")
     principal_1: PartyOut
     principal_2: PartyOut
     materials_written_for: Literal["principal_1", "principal_2"] = Field(
@@ -243,7 +243,7 @@ class Experiment(BaseModel):
 
 class ProfileOut(BaseModel):
     label: str = Field(description="Two to four words, e.g. 'Cautious protector'.")
-    summary: str = Field(description="Who the counterpart is under this hypothesis, in two sentences.")
+    summary: str = Field(description="Who the counterpart is under this hypothesis, one sentence, at most 20 words.")
     priorities: list[str]
     red_lines: list[str]
     batna: str
@@ -254,9 +254,9 @@ class ProfileOut(BaseModel):
 
 class StrategyOut(BaseModel):
     name: str = Field(description="Two to five words.")
-    summary: str = Field(description="The approach in one or two sentences.")
-    moves: list[str] = Field(description="Three to five concrete moves the negotiator will make.")
-    hypothesis: str = Field(description="What running this strategy will tell us.")
+    summary: str = Field(description="The approach in one sentence, at most 20 words.")
+    moves: list[str] = Field(description="Three or four concrete moves, each at most 12 words.")
+    hypothesis: str = Field(description="What running this strategy will tell us, at most 15 words.")
 
 
 class DesignerOut(BaseModel):
@@ -270,7 +270,7 @@ class BriefMessage(BaseModel):
 
 
 class BriefReplyOut(BaseModel):
-    reply: str = Field(description="Two or three short sentences.")
+    reply: str = Field(description="One or two short sentences, at most 30 words.")
 
 
 # ---------------------------------------------------------------------------
@@ -321,8 +321,8 @@ class SimLabelOut(BaseModel):
 
 class InsightOut(BaseModel):
     kind: InsightKind
-    statement: str = Field(description="One sentence the user should remember.")
-    detail: str = Field(description="Two or three sentences of explanation with specifics from the simulations.")
+    statement: str = Field(description="What the user should remember, at most 14 words.")
+    detail: str = Field(description="Why, with one specific from the simulations. At most 35 words.")
     sim_labels: list[SimLabelOut] = Field(description="One label for every experiment.")
     doc_relation: DocRelation = Field(
         description="supported: the documents directly back it. premise: they back its premise. none: no document "
@@ -333,12 +333,12 @@ class InsightOut(BaseModel):
 
 class StrategySummaryOut(BaseModel):
     strategy_id: str
-    takeaway: str = Field(description="One sentence on how this strategy fared and why.")
+    takeaway: str = Field(description="How this strategy fared, at most 15 words.")
 
 
 class SynthesisOut(BaseModel):
-    headline: str = Field(description="The single most important conclusion, one sentence.")
-    insights: list[InsightOut] = Field(description="8 to 14 insights across all kinds.")
+    headline: str = Field(description="The single most important conclusion, at most 14 words.")
+    insights: list[InsightOut] = Field(description="8 to 12 insights across all kinds.")
     strategies: list[StrategySummaryOut]
 
 
@@ -360,7 +360,7 @@ class QuizQuestion(BaseModel):
     id: str
     kind: Literal["true_false", "single_choice"]
     topic: Literal["fact", "rumor", "counterpart", "insight", "unknown"]
-    prompt: str
+    prompt: str = Field(description="At most 20 words.")
     options: list[str]
     correct_index: int
     explanation: str
@@ -391,9 +391,9 @@ class QuizQuestionOut(BaseModel):
     kind: Literal["true_false", "single_choice"]
     topic: Literal["fact", "rumor", "counterpart", "insight", "unknown"]
     prompt: str
-    options: list[str] = Field(description="For true_false exactly ['True', 'False']. For single_choice 3 or 4 options.")
+    options: list[str] = Field(description="For true_false exactly ['True', 'False']. For single_choice 3 or 4 options, each at most eight words.")
     correct_index: int
-    explanation: str = Field(description="Two sentences: why the answer is right and what to do with it.")
+    explanation: str = Field(description="One sentence, at most 25 words: why, and what to do with it.")
     sources: list[SourceRefOut]
 
 
@@ -535,20 +535,20 @@ class NodeChangeOut(BaseModel):
     leaning_after: Leaning | None = None
     size_after: Level | None = None
     badge: str = Field(description="At most five words, e.g. 'Mayor: opposed to neutral'.")
-    reason: str = Field(description="One sentence, citing what happened in the simulations.")
+    reason: str = Field(description="At most 15 words, citing what happened in the simulations.")
 
 
 class CounterArgumentOut(BaseModel):
-    text: str = Field(description="The objection as the counterpart put it, in one or two sentences.")
+    text: str = Field(description="The objection as the counterpart put it, at most 20 words.")
     experiment_id: str
     round: int
 
 
 class PredictionOut(BaseModel):
-    summary: str = Field(description="Two sentences: what this strategy does to the negotiation.")
+    summary: str = Field(description="What this strategy does to the negotiation, one sentence, at most 20 words.")
     changes: list[NodeChangeOut] = Field(description="Only nodes that actually change. At most six.")
     counter_arguments: list[CounterArgumentOut] = Field(description="Up to four main objections.")
-    typical_terms: str = Field(description="One sentence on the usual outcome.")
+    typical_terms: str = Field(description="The usual outcome, at most 15 words.")
     predicted_outcome_after: float = Field(description="New deal position: 0 = user's ideal, 1 = counterpart's ideal.")
     predicted_label_after: str = Field(description="At most six words.")
     sim_labels: list[SimLabelOut] = Field(

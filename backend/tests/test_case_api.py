@@ -137,7 +137,7 @@ def test_upload_analyzes_and_reports_skipped_files(client):
     assert case["documents"][1]["owner"] == "shared"
     verified = {f["statement"]: f["citations"][0]["verified"] for f in case["model"]["facts"]}
     assert any(verified.values())
-    assert not verified["(Demo) A claim whose quote cannot be found in any document."]
+    assert not verified["A claim whose quote is in no document"]
 
 
 def test_upload_with_nothing_readable_is_rejected(client):

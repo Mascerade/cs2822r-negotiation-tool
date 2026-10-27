@@ -84,7 +84,7 @@ def analyst(_system: str, prompt: str) -> AnalystOut:
     for i, (doc_id, filename, text) in enumerate(docs[:8]):
         facts.append(
             FactOut(
-                statement=f"(Demo) {filename} opens with: {_first_words(text, 12)}",
+                statement=_first_words(text, 12),
                 status=["established", "single_source", "disputed", "debunked"][i % 4],
                 importance=["high", "medium", "low"][i % 3],
                 citations=[CitationOut(doc_id=doc_id, quote=_first_words(text), stance="supports")],
@@ -92,15 +92,15 @@ def analyst(_system: str, prompt: str) -> AnalystOut:
         )
     facts.append(
         FactOut(
-            statement="(Demo) A claim whose quote cannot be found in any document.",
+            statement="A claim whose quote is in no document",
             status="single_source",
             importance="low",
             citations=[CitationOut(doc_id=brief_id, quote="this sentence does not appear anywhere at all", stance="supports")],
         )
     )
     return AnalystOut(
-        title="(Demo) Negotiation case",
-        summary="Demo mode: this case model is canned. Run with an API key for a real analysis of your materials.",
+        title="Demo case",
+        summary="Demo analysis. Add an API key for a real read of your materials.",
         principal_1=PartyOut(
             name=me,
             description="The side the private materials are written for.",
@@ -150,7 +150,7 @@ def designer(_system: str, _prompt: str) -> DesignerOut:
         profiles=[
             ProfileOut(
                 label=label,
-                summary=f"(Demo) {summary}",
+                summary=summary,
                 priorities=["Keep the town calm", "Control the costs"],
                 red_lines=["No forced removals without notice"],
                 batna="Delay and appeal",
@@ -163,7 +163,7 @@ def designer(_system: str, _prompt: str) -> DesignerOut:
         strategies=[
             StrategyOut(
                 name=name,
-                summary=f"(Demo) {summary}",
+                summary=summary,
                 moves=["Name the shared goal", "Ask what they need", "Offer a concrete trade"],
                 hypothesis="(Demo) Whether this approach moves the counterpart.",
             )
@@ -173,7 +173,7 @@ def designer(_system: str, _prompt: str) -> DesignerOut:
 
 
 def brief(_system: str, _prompt: str) -> BriefReplyOut:
-    return BriefReplyOut(reply="(Demo) Got it. I'll make sure at least one experiment tests that idea.")
+    return BriefReplyOut(reply="Got it. I'll test that.")
 
 
 def synthesizer(_system: str, prompt: str) -> SynthesisOut:
@@ -181,12 +181,12 @@ def synthesizer(_system: str, prompt: str) -> SynthesisOut:
     docs = _docs(prompt)
     cite = [CitationOut(doc_id=docs[0][0], quote=_first_words(docs[0][2]), stance="supports")] if docs else []
     texts = [
-        ("works", "Opening with the shared goal lowered the temperature in most runs.", "supported"),
-        ("counter_argument", "Expect them to object that a central site splits families.", "premise"),
-        ("leverage", "Your ability to bring in aid organizations matters more than you think.", "none"),
-        ("risk", "A hard anchor triggered a walkout against the community champion.", "none"),
-        ("find_out", "Find out the town's real budget before you go in.", "none"),
-        ("works", "Registering people where they are satisfied both red lines.", "supported"),
+        ("works", "Opening with the shared goal cooled things down", "supported"),
+        ("counter_argument", "They'll say a central site splits families", "premise"),
+        ("leverage", "Aid organizations are your strongest card", "none"),
+        ("risk", "A hard anchor triggered a walkout", "none"),
+        ("find_out", "Learn the town's real budget first", "none"),
+        ("works", "Registering people in place met both red lines", "supported"),
     ]
     insights = []
     for j, (kind, statement, relation) in enumerate(texts):
@@ -197,8 +197,8 @@ def synthesizer(_system: str, prompt: str) -> SynthesisOut:
         insights.append(
             InsightOut(
                 kind=kind,  # type: ignore[arg-type]
-                statement=f"(Demo) {statement}",
-                detail="(Demo) Placeholder detail. A real run explains what happened in the simulations.",
+                statement=statement,
+                detail="Seen whenever the other side felt heard before hearing numbers.",
                 sim_labels=labels,
                 doc_relation=relation,  # type: ignore[arg-type]
                 citations=cite if relation != "none" else [],
@@ -206,9 +206,9 @@ def synthesizer(_system: str, prompt: str) -> SynthesisOut:
         )
     strategy_ids = list(dict.fromkeys(_STRATEGY_ID_RE.findall(prompt)))
     return SynthesisOut(
-        headline="(Demo) Lead with shared goals and a creative way to meet your red lines.",
+        headline="Lead with shared goals, then meet your red lines creatively",
         insights=insights,
-        strategies=[StrategySummaryOut(strategy_id=s, takeaway="(Demo) Mixed results.") for s in strategy_ids],
+        strategies=[StrategySummaryOut(strategy_id=s, takeaway="Mixed results") for s in strategy_ids],
     )
 
 
@@ -223,37 +223,37 @@ def quiz(_system: str, prompt: str) -> QuizOut:
             QuizQuestionOut(
                 kind="true_false",
                 topic="rumor",
-                prompt="(Demo) The rumor about disease at the clinic was confirmed by the hospital.",
+                prompt="The hospital confirmed the clinic disease rumor.",
                 options=["True", "False"],
                 correct_index=1,
-                explanation="(Demo) The hospital denied it. Don't repeat the rumor at the table.",
+                explanation="The hospital denied it, so never repeat the rumor.",
                 sources=[doc_src],
             ),
             QuizQuestionOut(
                 kind="single_choice",
                 topic="insight",
-                prompt="(Demo) Which opening worked best across the simulations?",
+                prompt="Which opening worked best?",
                 options=["A firm anchor", "Shared goals first", "Silence", "An ultimatum"],
                 correct_index=1,
-                explanation="(Demo) Shared goals lowered the temperature. Start there.",
+                explanation="Shared goals cooled things down. Start there.",
                 sources=[sim_src],
             ),
             QuizQuestionOut(
                 kind="single_choice",
                 topic="counterpart",
-                prompt="(Demo) What does the other side most likely care about?",
+                prompt="What do they most likely care about?",
                 options=["Headlines", "Keeping the community calm", "Your career", "Nothing"],
                 correct_index=1,
-                explanation="(Demo) Every profile put community calm first. Offer them a way to keep it.",
+                explanation="Every profile put calm first. Offer a way to keep it.",
                 sources=[sim_src],
             ),
             QuizQuestionOut(
                 kind="true_false",
                 topic="fact",
-                prompt="(Demo) You must finish within a fixed deadline.",
+                prompt="You have a fixed deadline.",
                 options=["True", "False"],
                 correct_index=0,
-                explanation="(Demo) The brief sets a deadline. Use it to create urgency, carefully.",
+                explanation="Your brief sets one. Use it for urgency, carefully.",
                 sources=[doc_src],
             ),
         ]
@@ -318,16 +318,16 @@ def predictor(_system: str, prompt: str) -> PredictionOut:
     stakeholders = [n for n, kind in nodes if kind == "stakeholder"]
     issues = [n for n, kind in nodes if kind == "issue"]
     if len(stakeholders) > 1:
-        changes.append(NodeChangeOut(node_id=stakeholders[1], leaning_after="lean_p1", size_after=None, badge="Residents: wary to supportive", reason="(Demo) They softened once families stayed together."))
+        changes.append(NodeChangeOut(node_id=stakeholders[1], leaning_after="lean_p1", size_after=None, badge="Residents: wary to supportive", reason="Softened once families stayed together"))
     if issues:
-        changes.append(NodeChangeOut(node_id=issues[-1], leaning_after="lean_p1", size_after=None, badge="Costs: now in your favor", reason="(Demo) Aid organizations offered to cover part of it."))
+        changes.append(NodeChangeOut(node_id=issues[-1], leaning_after="lean_p1", size_after=None, badge="Costs: now in your favor", reason="Aid groups offered to share costs"))
     return PredictionOut(
-        summary="(Demo) This strategy brings the residents around and moves the likely deal toward you.",
+        summary="Brings residents around and moves the deal toward you.",
         changes=changes,
         counter_arguments=[
-            CounterArgumentOut(text="(Demo) Who guarantees people stay where they are registered?", experiment_id=exps[0] if exps else "", round=2)
+            CounterArgumentOut(text="Who guarantees people stay where they registered?", experiment_id=exps[0] if exps else "", round=2)
         ],
-        typical_terms="(Demo) Registration in place within ten days, with weekly check-ins.",
+        typical_terms="Registration in place within ten days",
         predicted_outcome_after=0.35,
         predicted_label_after="Registration in place",
         sim_labels=[SimLabelOut(experiment_id=e, label="supports" if i % 3 != 2 else "contradicts") for i, e in enumerate(exps)],

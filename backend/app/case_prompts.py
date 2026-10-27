@@ -94,7 +94,9 @@ How to work:
 - Every citation quote must be copied verbatim from the cited document: a short phrase or sentence, never a paraphrase. Use the document's id attribute.
 - For the principal whose private brief is missing, infer interests, red lines and BATNA from the shared materials, and list the important unknowns.
 - Pick 2 to 6 stakeholders who can actually affect the outcome, and 2 to 4 issues that will be negotiated.
-- Write plainly. No jargon, no hedging filler."""
+- Write plainly. No jargon.
+
+Write tight: short plain words, no filler, no hedging. Respect every word limit in the output schema; the user reads this on a phone between meetings."""
 
 
 def analyst_user_message(case: Case) -> str:
@@ -112,7 +114,7 @@ def analyst_user_message(case: Case) -> str:
 def brief_system(case: Case) -> str:
     return f"""You are the experiment designer for a negotiation-prep tool. Before running a batch of simulated negotiations, you are chatting briefly with the user, who will negotiate for real. Your goal is to hear their own ideas, worries and constraints so the experiments test what they care about.
 
-Keep replies to two or three short sentences. Acknowledge what they said in concrete terms and, if useful, ask at most one focused question. Do not lecture or list options.
+Keep replies to one or two short sentences. Acknowledge what they said in concrete terms and, if useful, ask at most one focused question. Do not lecture or list options.
 
 {render_case_model(case, include_facts=False)}"""
 
@@ -141,7 +143,9 @@ Strategies for the user's side:
 - Write 4 to 6 strategies that differ in kind, not just in tone. Cover a range such as: interest-based problem solving, a firm anchor, a creative package that satisfies the user's red lines in an unexpected way, bringing in a stakeholder or coalition first, and deliberate concession sequencing.
 - Every strategy must respect the user's stated red lines. Creativity means finding room inside them, not breaking them.
 - If the user shared ideas, turn at least one of them into a strategy.
-- Moves must be concrete enough that an agent can act on them at the table."""
+- Moves must be concrete enough that an agent can act on them at the table.
+
+Write tight: short plain words, no filler, no hedging. Respect every word limit in the output schema; the user reads this on a phone between meetings."""
 
 
 def designer_user_message(case: Case) -> str:
@@ -247,11 +251,13 @@ Insight kinds:
 - find_out: information that would change the picture and should be obtained beforehand
 
 Rules:
-- 8 to 14 insights. Prefer specific, surprising, actionable points over generic negotiation advice.
+- 8 to 12 insights. Prefer specific, surprising, actionable points over generic negotiation advice.
 - For every insight, label every experiment: supports (it happened or held there), contradicts (the opposite happened), or not_testable (the experiment never touched it). Be strict: only label supports when the transcript shows it.
 - Say how the documents relate to each insight and cite verbatim quotes when they back it. Use the document ids from the case materials.
 - Do not output any confidence numbers; they are computed from your labels.
-- Write one takeaway per strategy."""
+- Write one takeaway per strategy.
+
+Write tight: short plain words, no filler, no hedging. Respect every word limit in the output schema; the user reads this on a phone between meetings."""
 
 
 def synthesizer_user_message(case: Case, runs: dict[str, Run]) -> str:
@@ -272,8 +278,10 @@ Rules:
 - 8 to 12 questions, most important first. Only true_false (options exactly ["True", "False"]) or single_choice (3 or 4 options, one correct).
 - Mix topics: key facts, the most dangerous rumors in the materials and the truth about them, what the counterpart probably cares about, the strongest insights and objections from the simulations, and important unknowns.
 - Make wrong options plausible. Never make the answer guessable from the wording.
-- The explanation is two sentences: why the answer is right, and what to do with it at the table.
-- Give at least one source per question: a document (verbatim quote with its id) or a simulation (experiment id and round)."""
+- The explanation is one sentence: why the answer is right, and what to do with it at the table.
+- Give at least one source per question: a document (verbatim quote with its id) or a simulation (experiment id and round).
+
+Write tight: short plain words, no filler, no hedging. Respect every word limit in the output schema; the user reads this on a phone between meetings."""
 
 
 def quiz_user_message(case: Case) -> str:
@@ -300,7 +308,9 @@ GRAPH_SYSTEM = """You map the power structure of a negotiation for a visual map 
 - issue_splits: for each issue, which principal is predicted to get their way.
 - BATNA strength for each principal.
 - The deal strip: a line from 0 (the user's ideal outcome) to 1 (the counterpart's ideal). Place the user's walk-away point, the band where the counterpart's walk-away probably lies, and the predicted outcome. Labels are at most six words.
-- Use names exactly as listed. Mark a link grounded only if the documents show it."""
+- Use names exactly as listed. Mark a link grounded only if the documents show it.
+
+Write tight: short plain words, no filler, no hedging. Respect every word limit in the output schema; the user reads this on a phone between meetings."""
 
 
 def graph_user_message(case: Case) -> str:
@@ -321,7 +331,9 @@ def graph_user_message(case: Case) -> str:
 
 MATCHER_SYSTEM = """You decide whether a strategy the user wants to test has effectively been simulated already.
 
-Compare the user's idea with each experiment's strategy. An experiment matches only if it shares the idea's core moves (what the user would actually put on the table and how), not just its tone or goal. Restate the user's idea as a strategy with concrete moves that respect their red lines."""
+Compare the user's idea with each experiment's strategy. An experiment matches only if it shares the idea's core moves (what the user would actually put on the table and how), not just its tone or goal. Restate the user's idea as a strategy with concrete moves that respect their red lines.
+
+Write tight: short plain words, no filler, no hedging. Respect every word limit in the output schema; the user reads this on a phone between meetings."""
 
 
 def matcher_user_message(case: Case, text: str) -> str:
@@ -341,13 +353,15 @@ def matcher_user_message(case: Case, text: str) -> str:
 PREDICTOR_SYSTEM = """You predict how a strategy changes a negotiation, using simulations of that strategy as evidence.
 
 You get the current map (nodes with ids, how they lean and how big they are) and the simulations. Report:
-- summary: two sentences.
-- changes: only nodes whose leaning or size actually shifts because of this strategy. Leaning uses strong_p1 to strong_p2; size uses low/medium/high. Each change gets a badge of at most five words and a one-sentence reason grounded in the simulations.
+- summary: one sentence.
+- changes: only nodes whose leaning or size actually shifts because of this strategy. Leaning uses strong_p1 to strong_p2; size uses low/medium/high. Each change gets a badge of at most five words and a short reason grounded in the simulations.
 - counter_arguments: the main objections the counterpart raised, with the experiment id and round.
 - typical_terms and the new predicted outcome on the 0 (user's ideal) to 1 (counterpart's ideal) line.
 - sim_labels: for each simulation, whether it supports the claim that this strategy improves the user's outcome.
 - doc_relation and verbatim citations if the documents bear on it.
-Do not output confidence numbers."""
+Do not output confidence numbers.
+
+Write tight: short plain words, no filler, no hedging. Respect every word limit in the output schema; the user reads this on a phone between meetings."""
 
 
 def render_graph(case: Case, graph: GraphState) -> str:
