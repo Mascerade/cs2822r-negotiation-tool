@@ -31,6 +31,7 @@ SimLabel = Literal["supports", "contradicts", "not_testable"]
 DocRelation = Literal["supported", "premise", "none", "contradicted"]
 ExperimentStatus = Literal["queued", "running", "complete", "error", "stopped"]
 StrategyTestStatus = Literal["matching", "simulating", "predicting", "done", "stopped", "error"]
+ArtifactStatus = Literal["pending", "working", "ready", "error"]
 
 LEVEL_VALUE: dict[str, float] = {"low": 0.25, "medium": 0.55, "high": 0.9}
 LEANING_VALUE: dict[str, float] = {
@@ -585,7 +586,9 @@ class Case(BaseModel):
     experiments: list[Experiment] = []
     synthesis: Synthesis | None = None
     quiz: Quiz | None = None
+    quiz_status: ArtifactStatus = "pending"
     graph: GraphState | None = None
+    graph_status: ArtifactStatus = "pending"
     strategy_tests: list[StrategyTest] = []
     costs: list[CostEntry] = []
     sim_costs_usd: float = 0.0

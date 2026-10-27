@@ -1,0 +1,279 @@
+from __future__ import annotations
+
+import asyncio
+import time
+from dataclasses import dataclass, field
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app import config
+from app.case_engine import _recover
+from app.case_schemas import Case, Experiment
+from app.case_store import CaseStore
+from app.main import create_app
+from app.storage import RunStore
+
+from .fakes import FakeLLM, ScriptedTurn
+
+BRIEF = "You are an officer of the Border Authority. Your task is to register everyone within two weeks."
+NEWS = "The town council met on Monday to discuss the arrivals and the state of the clinic."
+
+
+@dataclass
+class Factory:
+    """Builds a fresh FakeLLM per run (and per case), tracking how many turns run at once."""
+
+    gate: asyncio.Event | None = None
+    fail_runs: set[int] = field(default_factory=set)
+    count: int = 0
+    active: int = 0
+    max_active: int = 0
+
+    def __call__(self) -> FakeLLM:
+        self.count += 1
+        index, factory = self.count, self
+
+        class Tracking(FakeLLM):
+            async def negotiator_turn(self, system, messages, on_text):
+                factory.active += 1
+                factory.max_active = max(factory.max_active, factory.active)
+                try:
+                    if index in factory.fail_runs:
+                        raise RuntimeError("simulated API failure")
+                    if factory.gate is not None:
+                        await factory.gate.wait()
+                    await asyncio.sleep(0.005)
+                    return await super().negotiator_turn(system, messages, on_text)
+                finally:
+                    factory.active -= 1
+
+        return Tracking(
+            script=[
+                ScriptedTurn("Let's talk."),
+                ScriptedTurn("Here are terms.", action="propose_final_deal", terms="Register in place"),
+                ScriptedTurn("Agreed.", action="accept_deal"),
+            ]
+        )
+
+
+@pytest.fixture
+def factory():
+    return Factory()
+
+
+@pytest.fixture
+def client(tmp_path, factory):
+    app = create_app(llm_factory=factory, store=RunStore(tmp_path), case_store=CaseStore(tmp_path))
+    with TestClient(app) as c:
+        yield c
+
+
+def _upload(client, files=None):
+    files = files or [
+        ("files", ("Rolecard.txt", BRIEF.encode(), "text/plain")),
+        ("files", ("News.txt", NEWS.encode(), "text/plain")),
+        ("files", ("photo.png", b"\x89PNG", "image/png")),
+        ("files", (".DS_Store", b"junk", "application/octet-stream")),
+    ]
+    return client.post("/api/cases", files=files)
+
+
+def _wait(client, case_id, predicate, timeout=10.0):
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        case = client.get(f"/api/cases/{case_id}").json()
+        if predicate(case):
+            return case
+        time.sleep(0.02)
+    raise AssertionError(f"timed out; last status {case['status']}")
+
+
+def _ready_case(client):
+    created = _upload(client).json()
+    return _wait(client, created["id"], lambda c: c["status"] == "ready")
+
+
+def _explored_case(client, n_sims=4):
+    case = _ready_case(client)
+    assert client.post(f"/api/cases/{case['id']}/explore", json={"n_sims": n_sims, "max_rounds": 3}).status_code == 200
+    return _wait(client, case["id"], lambda c: c["status"] == "explored" and c["quiz_status"] == "ready" and c["graph_status"] == "ready")
+
+
+# ---------------------------------------------------------------- analysis
+
+
+def test_upload_analyzes_and_reports_skipped_files(client):
+    case = _ready_case(client)
+    assert [d["filename"] for d in case["documents"]] == ["Rolecard.txt", "News.txt"]
+    assert case["skipped_files"] == ["photo.png (unsupported type)"]
+    assert case["user_side"] == "p1"
+    assert case["model"]["parties"][0]["name"] == "Officer of the Border Authority"
+    assert case["documents"][0]["owner"] == "p1"
+    assert case["documents"][1]["owner"] == "shared"
+    verified = {f["statement"]: f["citations"][0]["verified"] for f in case["model"]["facts"]}
+    assert any(verified.values())
+    assert not verified["(Demo) A claim whose quote cannot be found in any document."]
+
+
+def test_upload_with_nothing_readable_is_rejected(client):
+    response = _upload(client, files=[("files", ("photo.png", b"\x89PNG", "image/png"))])
+    assert response.status_code == 400
+
+
+def test_switching_side(client):
+    case = _ready_case(client)
+    switched = client.post(f"/api/cases/{case['id']}/side", json={"side": "p2"}).json()
+    assert switched["user_side"] == "p2"
+
+
+def test_brief_chat(client):
+    case = _ready_case(client)
+    messages = client.post(f"/api/cases/{case['id']}/brief", json={"text": "Try registering people in place."}).json()
+    assert [m["role"] for m in messages] == ["user", "assistant"]
+
+
+def test_estimate(client):
+    case = _ready_case(client)
+    estimate = client.get(f"/api/cases/{case['id']}/estimate?n_sims=8&max_rounds=6").json()
+    assert estimate["explore_usd"] > 0 and estimate["strategy_usd"] > 0
+
+
+# ------------------------------------------------------------- exploration
+
+
+def test_explore_runs_simulations_and_builds_everything(client):
+    case = _explored_case(client)
+    assert len(case["experiments"]) == 4
+    assert all(e["status"] == "complete" for e in case["experiments"])
+    assert all(e["outcome"]["end_reason"] == "agreement" for e in case["experiments"])
+    run = client.get(f"/api/runs/{case['experiments'][0]['run_id']}").json()
+    assert run["case_id"] == case["id"]
+    assert run["analysis"] is None  # the per-run observer is skipped
+    assert run["debriefs"]
+    insights = case["synthesis"]["insights"]
+    assert insights and all(i["confidence"]["band"] in ("low", "medium", "high", "flagged") for i in insights)
+    assert case["quiz"]["questions"]
+    assert {n["kind"] for n in case["graph"]["nodes"]} == {"principal", "batna", "stakeholder", "issue"}
+    assert case["sim_costs_usd"] > 0
+
+
+def test_simulations_respect_the_concurrency_limit(client, factory, monkeypatch):
+    monkeypatch.setattr(config, "SIM_CONCURRENCY", 2)
+    _explored_case(client, n_sims=6)
+    assert factory.max_active <= 2
+
+
+def test_one_failing_simulation_does_not_sink_the_batch(client, factory):
+    # Instance 1 is the case's own LLM; instances 2.. are runs.
+    factory.fail_runs = {3}
+    case = _explored_case(client)
+    statuses = sorted(e["status"] for e in case["experiments"])
+    assert statuses == ["complete", "complete", "complete", "error"]
+    assert case["synthesis"] is not None
+
+
+def test_stopping_exploration_with_nothing_finished_returns_to_ready(client, factory):
+    factory.gate = asyncio.Event()  # never set: every turn blocks
+    case = _ready_case(client)
+    client.post(f"/api/cases/{case['id']}/explore", json={"n_sims": 4, "max_rounds": 3})
+    _wait(client, case["id"], lambda c: c["status"] == "simulating" and any(e["status"] == "running" for e in c["experiments"]))
+    assert client.post(f"/api/cases/{case['id']}/explore/stop").status_code == 200
+    stopped = _wait(client, case["id"], lambda c: c["status"] == "ready")
+    assert stopped["experiments"] == []
+
+
+def test_explore_twice_is_a_conflict(client):
+    case = _explored_case(client)
+    assert client.post(f"/api/cases/{case['id']}/explore", json={"n_sims": 4, "max_rounds": 3}).status_code == 409
+
+
+# ---------------------------------------------------------------- learning
+
+
+def test_quiz_answers_are_recorded_and_replaced(client):
+    case = _explored_case(client)
+    question = case["quiz"]["questions"][0]
+    wrong = 1 - question["correct_index"] if question["kind"] == "true_false" else (question["correct_index"] + 1) % len(question["options"])
+    assert client.post(f"/api/cases/{case['id']}/quiz/answers", json={"question_id": question["id"], "choice": wrong}).json()["correct"] is False
+    client.post(f"/api/cases/{case['id']}/quiz/answers", json={"question_id": question["id"], "choice": question["correct_index"]})
+    answers = client.get(f"/api/cases/{case['id']}").json()["quiz"]["answers"]
+    assert len(answers) == 1 and answers[0]["correct"] is True
+
+
+def test_bad_answer_is_rejected(client):
+    case = _explored_case(client)
+    response = client.post(f"/api/cases/{case['id']}/quiz/answers", json={"question_id": "q1", "choice": 9})
+    assert response.status_code == 409
+
+
+# ---------------------------------------------------------- strategy tests
+
+
+def _wait_test(client, case_id, test_id):
+    return _wait(client, case_id, lambda c: next(t for t in c["strategy_tests"] if t["id"] == test_id)["status"] in ("done", "stopped", "error"))
+
+
+def test_novel_strategy_runs_three_then_six(client):
+    case = _explored_case(client)
+    test = client.post(f"/api/cases/{case['id']}/strategies", json={"text": "Offer to fund local shelters"}).json()
+    final = _wait_test(client, case["id"], test["id"])
+    result = next(t for t in final["strategy_tests"] if t["id"] == test["id"])
+    assert result["status"] == "done"
+    assert len(result["experiment_ids"]) == config.STRATEGY_MAX_SIMS
+    assert result["reused_experiment_ids"] == []
+    assert result["prediction"]["confidence"]["early_read"] is False
+    assert result["prediction"]["after"]["nodes"]
+
+
+def test_matching_strategy_reuses_simulations(client):
+    case = _explored_case(client)
+    before = len(case["experiments"])
+    test = client.post(f"/api/cases/{case['id']}/strategies", json={"text": "reuse what already worked"}).json()
+    final = _wait_test(client, case["id"], test["id"])
+    result = next(t for t in final["strategy_tests"] if t["id"] == test["id"])
+    assert result["reused_experiment_ids"] == ["e1"]
+    assert result["experiment_ids"] == []
+    assert len(final["experiments"]) == before
+
+
+def test_stopping_a_strategy_before_any_result(client, factory):
+    case = _explored_case(client)
+    factory.gate = asyncio.Event()
+    test = client.post(f"/api/cases/{case['id']}/strategies", json={"text": "Something new"}).json()
+    _wait(client, case["id"], lambda c: c["strategy_tests"][-1]["status"] == "simulating")
+    assert client.post(f"/api/cases/{case['id']}/strategies/{test['id']}/stop").status_code == 200
+    final = _wait_test(client, case["id"], test["id"])
+    assert final["strategy_tests"][-1]["status"] == "stopped"
+
+
+def test_strategy_needs_an_explored_case(client):
+    case = _ready_case(client)
+    assert client.post(f"/api/cases/{case['id']}/strategies", json={"text": "Anything"}).status_code == 409
+
+
+# ----------------------------------------------------------- housekeeping
+
+
+def test_delete_removes_case_and_its_runs(client):
+    case = _explored_case(client)
+    run_id = case["experiments"][0]["run_id"]
+    assert client.delete(f"/api/cases/{case['id']}").status_code == 204
+    assert client.get(f"/api/cases/{case['id']}").status_code == 404
+    assert client.get(f"/api/runs/{run_id}").status_code == 404
+
+
+def test_list_cases(client):
+    case = _ready_case(client)
+    items = client.get("/api/cases").json()
+    assert items[0]["id"] == case["id"]
+    assert items[0]["user_name"] == "Officer of the Border Authority"
+
+
+def test_recover_marks_interrupted_work():
+    case = Case(id="abc123", status="simulating", experiments=[Experiment(id="e1", strategy_id="st1", profile_id="c1", status="running")])
+    case.quiz_status = "working"
+    _recover(case)
+    assert case.status == "error"
+    assert case.experiments[0].status == "error"
+    assert case.quiz_status == "error"
