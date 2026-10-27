@@ -2,6 +2,8 @@
 
 NegotiAItor: two Haiku agents negotiate from the user's case documents, then a Sonnet observer analyzes the run for the role the user will play. `PLAN.md` holds the original brief; `README.md` covers setup and providers.
 
+**v2 redesign in progress** on branch `redesign/three-step`: `VISION.md` defines the product (Explore, Learn, Strategize) and `IMPLEMENTATION_PLAN.md` tracks the stages. Where they conflict with the v1 notes below, they win.
+
 ## Hard rules
 
 - **Never read `api-key.json`** (no `cat`, Read, grep, or printing its contents or the key). Code may load it through `config.load_api_key()`. When a script needs the key, go through that function and never print the value.
