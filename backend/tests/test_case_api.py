@@ -25,6 +25,9 @@ class Factory:
     """Builds a fresh FakeLLM per run (and per case), tracking how many turns run at once."""
 
     gate: asyncio.Event | None = None
+    # Plain flags the fake polls; unlike an asyncio.Event they are safe to flip from the test thread.
+    hold_turns: bool = False
+    hold_types: set[type] = field(default_factory=set)
     fail_runs: set[int] = field(default_factory=set)
     count: int = 0
     active: int = 0
@@ -43,10 +46,17 @@ class Factory:
                         raise RuntimeError("simulated API failure")
                     if factory.gate is not None:
                         await factory.gate.wait()
+                    while factory.hold_turns:
+                        await asyncio.sleep(0.01)
                     await asyncio.sleep(0.005)
                     return await super().negotiator_turn(system, messages, on_text)
                 finally:
                     factory.active -= 1
+
+            async def structured(self, system, user_message, output_format, **kwargs):
+                while output_format in factory.hold_types:
+                    await asyncio.sleep(0.01)
+                return await super().structured(system, user_message, output_format, **kwargs)
 
         return Tracking(
             script=[
@@ -305,3 +315,67 @@ def test_retry_after_a_failed_analysis(tmp_path):
         assert "gateway hiccup" in failed["error"]
         assert client.post(f"/api/cases/{created['id']}/retry").status_code == 200
         _wait(client, created["id"], lambda c: c["status"] == "ready")
+
+
+# ---------------------------------------------------------- review fixes
+
+
+def test_estimate_rejects_out_of_range_settings(client):
+    case = _ready_case(client)
+    assert client.get(f"/api/cases/{case['id']}/estimate?n_sims=100").status_code == 422
+
+
+def test_a_simulation_stopped_by_hand_is_not_evidence(client, factory):
+    factory.hold_turns = True
+    case = _ready_case(client)
+    client.post(f"/api/cases/{case['id']}/explore", json={"n_sims": 4, "max_rounds": 3})
+    running = _wait(client, case["id"], lambda c: any(e["status"] == "running" and e["run_id"] for e in c["experiments"]))
+    target = next(e for e in running["experiments"] if e["status"] == "running" and e["run_id"])
+    assert client.post(f"/api/runs/{target['run_id']}/stop").status_code == 200
+    factory.hold_turns = False
+    done = _wait(client, case["id"], lambda c: c["status"] == "explored")
+    stopped = next(e for e in done["experiments"] if e["id"] == target["id"])
+    assert stopped["status"] == "stopped"
+    assert all(target["id"] not in i["supporting"] for i in done["synthesis"]["insights"])
+
+
+def test_delete_waits_for_quiz_and_map(client, factory):
+    from app.case_schemas import QuizOut
+
+    factory.hold_types = {QuizOut}
+    case = _ready_case(client)
+    client.post(f"/api/cases/{case['id']}/explore", json={"n_sims": 2, "max_rounds": 3})
+    _wait(client, case["id"], lambda c: c["status"] == "explored" and c["quiz_status"] == "working")
+    assert client.delete(f"/api/cases/{case['id']}").status_code == 409
+    factory.hold_types = set()
+    _wait(client, case["id"], lambda c: c["quiz_status"] == "ready")
+    assert client.delete(f"/api/cases/{case['id']}").status_code == 204
+
+
+def test_failed_simulations_do_not_push_a_strategy_past_the_cap(client, factory):
+    case = _explored_case(client)  # LLM instances 1-5: the case plus four runs
+    factory.fail_runs = {6}  # the first simulation of the strategy test
+    test = client.post(f"/api/cases/{case['id']}/strategies", json={"text": "Something new"}).json()
+    final = _wait_test(client, case["id"], test["id"])
+    result = next(t for t in final["strategy_tests"] if t["id"] == test["id"])
+    assert len(result["experiment_ids"]) == config.STRATEGY_MAX_SIMS
+    assert result["prediction"]["total"] == config.STRATEGY_MAX_SIMS - 1
+    assert result["prediction"]["confidence"]["early_read"] is False
+
+
+def test_a_failed_brief_records_nothing(tmp_path):
+    from app.case_schemas import BriefReplyOut
+
+    factory = Factory()
+
+    def make():
+        llm = factory()
+        llm.overrides[BriefReplyOut] = lambda system, user: (_ for _ in ()).throw(RuntimeError("gateway hiccup"))
+        return llm
+
+    app = create_app(llm_factory=make, store=RunStore(tmp_path), case_store=CaseStore(tmp_path))
+    with TestClient(app) as client:
+        case = _ready_case(client)
+        response = client.post(f"/api/cases/{case['id']}/brief", json={"text": "An idea"})
+        assert response.status_code == 502
+        assert client.get(f"/api/cases/{case['id']}").json()["brief"] == []

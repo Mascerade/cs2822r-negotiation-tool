@@ -76,6 +76,10 @@ class CaseController:
         self._sims: dict[str, RunController] = {}
         self._stop_explore = False
         self._stop_tests: set[str] = set()
+        self._brief_in_flight = False
+        # Event ids restart at 0 in a new controller (e.g. after a server restart), so SSE ids
+        # carry this epoch; a client reconnecting with another epoch's id gets a full replay.
+        self.epoch = uuid.uuid4().hex[:8]
 
     # ------------------------------------------------------------------ events
 
@@ -181,11 +185,18 @@ class CaseController:
 
     async def brief(self, text: str) -> list[BriefMessage]:
         self._require("ready")
-        self.case.brief.append(BriefMessage(role="user", text=text.strip()))
-        reply = await self._call(
-            "brief", cp.brief_system(self.case), cp.brief_user_message(self.case), BriefReplyOut, config.CASE_EFFORT_MEDIUM
-        )
-        self.case.brief.append(BriefMessage(role="assistant", text=reply.reply))
+        message = BriefMessage(role="user", text=text.strip())
+        # Render the prompt with the new message, but only keep it once the reply arrives,
+        # so a failed call never leaves two user turns in a row.
+        pending = self.case.model_copy(update={"brief": [*self.case.brief, message]})
+        self._brief_in_flight = True
+        try:
+            reply = await self._call(
+                "brief", cp.brief_system(pending), cp.brief_user_message(pending), BriefReplyOut, config.CASE_EFFORT_MEDIUM
+            )
+        finally:
+            self._brief_in_flight = False
+        self.case.brief += [message, BriefMessage(role="assistant", text=reply.reply)]
         await self._changed_state()
         return self.case.brief
 
@@ -260,7 +271,7 @@ class CaseController:
                     self._sims.pop(exp.id, None)
                 run = controller.run
                 exp.current_round = run.current_round
-                if run.status == "complete" and run.end_reason and not stop():
+                if run.status == "complete" and run.end_reason not in (None, "stopped") and not stop():
                     exp.status = "complete"
                     exp.outcome = SimOutcome(end_reason=run.end_reason, agreement_terms=run.agreement_terms, rounds=run.current_round)
                 elif run.status == "complete":
@@ -396,7 +407,8 @@ class CaseController:
         evidence = list(test.reused_experiment_ids)
         targets = [config.STRATEGY_EARLY_SIMS, config.STRATEGY_MAX_SIMS] if not evidence else [len(evidence)]
         for target in targets:
-            missing = target - len(evidence)
+            # Attempted, not finished: a failed simulation is not retried past the cap.
+            missing = target - len(test.reused_experiment_ids) - len(test.experiment_ids)
             if missing > 0 and not stopped():
                 test.status = "simulating"
                 batch = self._new_test_experiments(strategy.id, missing, offset=len(test.experiment_ids))
@@ -418,9 +430,8 @@ class CaseController:
                 PredictionOut,
                 config.CASE_EFFORT_MEDIUM,
             )
-            early = len(evidence) < config.STRATEGY_EARLY_SIMS or (
-                not test.reused_experiment_ids and len(evidence) < config.STRATEGY_MAX_SIMS
-            )
+            reached_last_target = target == targets[-1]
+            early = len(evidence) < config.STRATEGY_EARLY_SIMS or not reached_last_target
             test.prediction = build_prediction(case, out, evidence, early_read=early)
             await self._changed_state()
             if stopped():
@@ -445,6 +456,16 @@ class CaseController:
             )
             for i in range(count)
         ]
+
+    def busy(self) -> bool:
+        """True while any task may still write to this case."""
+        return (
+            self.case.status in BUSY_STATUSES
+            or bool(self._side_tasks)
+            or (self.task is not None and not self.task.done())
+            or self._brief_in_flight
+            or "working" in (self.case.quiz_status, self.case.graph_status)
+        )
 
     async def shutdown(self) -> None:
         tasks = [t for t in [self.task, *self._side_tasks] if t and not t.done()]
@@ -483,7 +504,7 @@ class CaseRegistry:
 
     def delete(self, case_id: str) -> bool:
         controller = self.live.get(case_id)
-        if controller and (controller.case.status in BUSY_STATUSES or controller._side_tasks):
+        if controller and controller.busy():
             raise CaseStateError("Stop the work in progress before deleting this case")
         self.live.pop(case_id, None)
         case = controller.case if controller else self.store.load(case_id)
