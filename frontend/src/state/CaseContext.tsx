@@ -3,7 +3,7 @@ import type { Case } from '../api/caseTypes'
 
 export interface CaseContextValue {
   data: Case
-  refresh: () => void
+  refresh: () => Promise<void>
   openDocument: (docId: string, quote?: string | null) => void
 }
 

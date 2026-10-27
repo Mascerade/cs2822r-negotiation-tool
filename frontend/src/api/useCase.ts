@@ -6,7 +6,8 @@ export interface CaseView {
   data: Case | null
   loadError: string | null
   warnings: string[]
-  refresh: () => void
+  /** Refetch now; resolves once the new record is in state. */
+  refresh: () => Promise<void>
 }
 
 const REFETCH_DELAY_MS = 150
@@ -31,9 +32,9 @@ export function useCase(caseId: string | undefined): CaseView {
     [],
   )
 
-  const fetchNow = useCallback(() => {
-    if (!caseId) return
-    api
+  const fetchNow = useCallback((): Promise<void> => {
+    if (!caseId) return Promise.resolve()
+    return api
       .getCase(caseId)
       .then((c) => {
         if (activeId.current !== caseId) return
@@ -49,14 +50,14 @@ export function useCase(caseId: string | undefined): CaseView {
     if (timer.current !== null) return
     timer.current = window.setTimeout(() => {
       timer.current = null
-      fetchNow()
+      void fetchNow()
     }, REFETCH_DELAY_MS)
   }, [fetchNow])
 
   useEffect(() => {
     if (!caseId) return
     activeId.current = caseId
-    fetchNow()
+    void fetchNow()
     const source = new EventSource(api.caseEventsUrl(caseId))
     source.onmessage = (message) => {
       const event = JSON.parse(message.data) as CaseEvent
