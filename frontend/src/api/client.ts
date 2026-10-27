@@ -10,6 +10,7 @@ import type {
 } from './caseTypes'
 import type { CaseEvent } from './caseTypes'
 import { ApiError } from './errors'
+import { mockApi } from '../mock/mockApi'
 import type { RoleKey, Run, RunEvent, TranscriptEntry } from './types'
 
 export { ApiError }
@@ -92,4 +93,5 @@ const realApi = {
 
 export type Api = typeof realApi
 
-export const api: Api = realApi
+/** `npm run mock` swaps in a frontend-only replay of a real case (see docs/MOCK_DEMO.md). */
+export const api: Api = import.meta.env.VITE_MOCK === '1' ? mockApi : realApi
