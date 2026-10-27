@@ -123,7 +123,11 @@ export function useRun(runId: string | undefined, onFinished?: () => void): RunV
   useEffect(() => {
     if (!runId) return
     let cancelled = false
-    let source: EventSource | null = null
+    let unsubscribe: (() => void) | null = null
+    const loadFinal = () =>
+      api.getRun(runId).then((final) => {
+        if (!cancelled) dispatch({ type: 'loaded', run: final, live: false })
+      })
 
     api
       .getRun(runId)
@@ -132,28 +136,20 @@ export function useRun(runId: string | undefined, onFinished?: () => void): RunV
         const live = !TERMINAL_STATUSES.includes(run.status)
         dispatch({ type: 'loaded', run, live })
         if (!live) return
-        source = new EventSource(api.eventsUrl(runId))
-        source.onmessage = (message) => {
-          const event = JSON.parse(message.data) as RunEvent
-          dispatch({ type: 'event', event })
-          if (event.type === 'done') {
-            source?.close()
-            // Swap in the canonical saved record.
-            api.getRun(runId).then((final) => {
-              if (!cancelled) dispatch({ type: 'loaded', run: final, live: false })
-            })
-            onFinished?.()
-          }
-        }
-        source.onerror = () => {
-          // The run may have been lost (e.g. server restart). EventSource retries on its own;
-          // if the run is no longer live, fall back to the saved record.
-          if (source?.readyState === EventSource.CLOSED) {
-            api.getRun(runId).then((final) => {
-              if (!cancelled) dispatch({ type: 'loaded', run: final, live: false })
-            })
-          }
-        }
+        unsubscribe = api.subscribeRun(
+          runId,
+          (event) => {
+            dispatch({ type: 'event', event })
+            if (event.type === 'done') {
+              unsubscribe?.()
+              // Swap in the canonical saved record.
+              loadFinal()
+              onFinished?.()
+            }
+          },
+          // The run may have been lost (e.g. server restart): fall back to the saved record.
+          loadFinal,
+        )
       })
       .catch((error: Error) => {
         if (!cancelled) dispatch({ type: 'load_failed', message: error.message })
@@ -161,7 +157,7 @@ export function useRun(runId: string | undefined, onFinished?: () => void): RunV
 
     return () => {
       cancelled = true
-      source?.close()
+      unsubscribe?.()
     }
     // onFinished is intentionally excluded; it is a notification callback.
     // eslint-disable-next-line react-hooks/exhaustive-deps

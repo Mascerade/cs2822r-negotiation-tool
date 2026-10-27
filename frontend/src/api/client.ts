@@ -8,16 +8,14 @@ import type {
   QuizAnswer,
   StrategyTest,
 } from './caseTypes'
-import type { RoleKey, Run, TranscriptEntry } from './types'
+import type { CaseEvent } from './caseTypes'
+import { ApiError } from './errors'
+import type { RoleKey, Run, RunEvent, TranscriptEntry } from './types'
 
-export class ApiError extends Error {
-  status: number
+export { ApiError }
 
-  constructor(status: number, message: string) {
-    super(message)
-    this.status = status
-  }
-}
+type Unsubscribe = () => void
+
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, init)
@@ -44,7 +42,7 @@ function postJson<T>(path: string, body?: unknown): Promise<T> {
   })
 }
 
-export const api = {
+const realApi = {
   // Cases (v2)
   createCase(files: File[]): Promise<Case> {
     const form = new FormData()
@@ -68,7 +66,11 @@ export const api = {
     postJson<QuizAnswer>(`/api/cases/${id}/quiz/answers`, { question_id, choice }),
   testStrategy: (id: string, text: string) => postJson<StrategyTest>(`/api/cases/${id}/strategies`, { text }),
   stopStrategy: (id: string, testId: string) => postJson<Case>(`/api/cases/${id}/strategies/${testId}/stop`),
-  caseEventsUrl: (id: string) => `/api/cases/${id}/events`,
+  subscribeCase(id: string, onEvent: (event: CaseEvent) => void): Unsubscribe {
+    const source = new EventSource(`/api/cases/${id}/events`)
+    source.onmessage = (message) => onEvent(JSON.parse(message.data) as CaseEvent)
+    return () => source.close()
+  },
 
   // Runs (a single simulation's chat view)
   getRun: (id: string) => request<Run>(`/api/runs/${id}`),
@@ -77,5 +79,17 @@ export const api = {
   stop: (id: string) => postJson<Run>(`/api/runs/${id}/stop`),
   addNote: (id: string, target_role: RoleKey, text: string) =>
     postJson<TranscriptEntry>(`/api/runs/${id}/notes`, { target_role, text }),
-  eventsUrl: (id: string) => `/api/runs/${id}/events`,
+  /** Follow a live run. `onLost` fires if the stream closes for good (e.g. the server restarted). */
+  subscribeRun(id: string, onEvent: (event: RunEvent) => void, onLost: () => void): Unsubscribe {
+    const source = new EventSource(`/api/runs/${id}/events`)
+    source.onmessage = (message) => onEvent(JSON.parse(message.data) as RunEvent)
+    source.onerror = () => {
+      if (source.readyState === EventSource.CLOSED) onLost()
+    }
+    return () => source.close()
+  },
 }
+
+export type Api = typeof realApi
+
+export const api: Api = realApi
