@@ -41,10 +41,12 @@ class RunStateError(RuntimeError):
 
 
 class RunController:
-    def __init__(self, run: Run, llm: LLM, store: RunStore) -> None:
+    def __init__(self, run: Run, llm: LLM, store: RunStore, *, analyze: bool = True) -> None:
         self.run = run
         self.llm = llm
         self.store = store
+        # v2 simulations keep the debriefs but skip the per-run observer; the case synthesis reads them all.
+        self.analyze = analyze
         self.events: list[dict[str, Any]] = []
         self._changed = asyncio.Condition()
         self._resume = asyncio.Event()
@@ -284,6 +286,8 @@ class RunController:
                 logger.warning("debrief for %s failed: %s", role, outcome)
                 await self.emit("warning", message=f"Debrief from {setup.roles[role].name} failed: {outcome}")  # type: ignore[index]
 
+        if not self.analyze:
+            return
         await self._set_status("analyzing")
         analysis, usage = await self.llm.observe(
             prompts.observer_system(setup),
@@ -305,9 +309,16 @@ class RunRegistry:
         self.store = store
         self.live: dict[str, RunController] = {}
 
-    def create(self, setup: RunSetup) -> RunController:
-        run = Run(id=uuid.uuid4().hex[:12], setup=setup)
-        controller = RunController(run, self._llm_factory(), self.store)
+    def create(
+        self,
+        setup: RunSetup,
+        *,
+        analyze: bool = True,
+        case_id: str | None = None,
+        experiment_id: str | None = None,
+    ) -> RunController:
+        run = Run(id=uuid.uuid4().hex[:12], setup=setup, case_id=case_id, experiment_id=experiment_id)
+        controller = RunController(run, self._llm_factory(), self.store, analyze=analyze)
         self.live[run.id] = controller
         self.store.save(run)
         controller.start()

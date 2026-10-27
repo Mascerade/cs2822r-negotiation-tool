@@ -210,6 +210,9 @@ class ObserverAnalysis(BaseModel):
 class Run(BaseModel):
     id: str
     created_at: datetime = Field(default_factory=utcnow)
+    # Set for v2 simulations: the case and experiment this run belongs to.
+    case_id: str | None = None
+    experiment_id: str | None = None
     setup: RunSetup
     status: RunStatus = "running"
     end_reason: EndReason | None = None
