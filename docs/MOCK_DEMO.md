@@ -1,0 +1,45 @@
+# Demo mode (frontend-only mock)
+
+A replay of a real case that runs entirely in the browser. Nothing is uploaded, no backend runs and nothing costs money. Every screen, number and transcript comes from a real run; only the waiting is shorter (about 1 minute end to end instead of 20).
+
+The real app is unaffected: the mock only switches on with `npm run mock`.
+
+## Launch
+
+You need one real case that has been explored, and ideally one tested move.
+
+```bash
+# 1. Export that case as the demo data (once, or whenever you want new data)
+backend/.venv/bin/python backend/scripts/export_mock.py <case_id>
+
+# 2. Start the demo (no backend needed)
+cd frontend
+npm run mock
+```
+
+Open **http://localhost:5174**. The real app keeps using port 5173, so both can run at once.
+
+To find a case id, look in `backend/data/cases/`: each file name is a case id.
+
+## What happens
+
+| Step | You do | The demo does |
+|---|---|---|
+| Upload | Drop any files, or click **Use the demo case** | Ignores the files and loads the recorded case (about 3 s) |
+| Explore | Click **Start exploring** | Designing, then 8 simulations with live rings, then the conclusions (about 20 s) |
+| Learn | Answer the quiz | The real quiz, with the right answers checked |
+| Strategize | Click the input, or the first suggestion | Fills in the recorded move. Press Enter: matching, 3 simulations, then the recorded prediction (about 10 s) |
+
+Any move you type returns the recorded result. Opening a simulation shows its full real transcript. Pause, coach notes and Retry are disabled in the demo.
+
+## Reset
+
+Delete the case from the home page, or close the tab. The demo keeps its state in this tab only.
+
+## Data and privacy
+
+`frontend/public/mock/fixture.json` holds the case documents and transcripts. It is git-ignored; never commit it. On a fresh clone the demo shows "No demo data" until you export a case.
+
+## Speed
+
+Phase timings are the `T` constants at the top of `frontend/src/mock/mockApi.ts`.

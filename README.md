@@ -24,7 +24,9 @@ npm run dev        # http://localhost:5173 (proxies /api to :8000)
 
 `--timeout-graceful-shutdown` matters with `--reload`: the case event stream stays open, and without a timeout uvicorn waits for it forever before reloading.
 
-**Demo mode:** start the backend with `NEGOTIAITOR_DEMO=1` for canned responses. It needs no API key, costs nothing, and runs every step end to end, so it's the way to try the UI.
+**Frontend-only demo:** `npm run mock` replays a real case in the browser with no backend and no cost. See `docs/MOCK_DEMO.md`.
+
+**Backend demo mode:** start the backend with `NEGOTIAITOR_DEMO=1` for canned responses. It needs no API key, costs nothing, and runs every step end to end, so it's the way to try the UI.
 
 Cases are saved as JSON in `backend/data/cases/` and simulations in `backend/data/runs/` (both git-ignored). Override the location with `NEGOTIAITOR_DATA_DIR`.
 
