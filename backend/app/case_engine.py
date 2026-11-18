@@ -383,15 +383,25 @@ class CaseController:
             await self.emit("warning", message=f"The map could not be generated: {exc}")
         await self._changed_state()
 
-    async def answer(self, question_id: str, choice: int) -> QuizAnswer:
+    async def answer(self, question_id: str, choice: int, attempt: int = 1) -> QuizAnswer:
+        """Attempt 1 is the scored first pass. Attempt 2 is the second try on a question missed the first time."""
         quiz = self.case.quiz
         if quiz is None or self.case.stage == "explore":
             raise CaseStateError("The quiz isn't open yet")
         question = next((q for q in quiz.questions if q.id == question_id), None)
-        if question is None or not (0 <= choice < len(question.options)):
+        if question is None:
             raise CaseStateError("Unknown question or option")
-        answer = QuizAnswer(question_id=question_id, choice=choice, correct=choice == question.correct_index)
-        quiz.answers = [a for a in quiz.answers if a.question_id != question_id] + [answer]
+        if attempt == 2:
+            first = next((a for a in quiz.answers if a.question_id == question_id and a.attempt == 1), None)
+            if first is None or first.correct:
+                raise CaseStateError("Only missed questions get a second try")
+            options, correct_index = question.second_try().options, question.second_try().correct_index
+        else:
+            options, correct_index = question.options, question.correct_index
+        if not (0 <= choice < len(options)):
+            raise CaseStateError("Unknown question or option")
+        answer = QuizAnswer(question_id=question_id, choice=choice, correct=choice == correct_index, attempt=attempt)
+        quiz.answers = [a for a in quiz.answers if not (a.question_id == question_id and a.attempt == attempt)] + [answer]
         await self._changed_state()
         return answer
 
@@ -406,7 +416,7 @@ class CaseController:
             case.stage = "learn"
         elif case.stage == "learn":
             assert case.quiz is not None
-            answered = {a.question_id for a in case.quiz.answers}
+            answered = {a.question_id for a in case.quiz.answers if a.attempt == 1}
             if any(q.id not in answered for q in case.quiz.questions):
                 raise CaseStateError("Answer every question first")
             if case.graph is None:

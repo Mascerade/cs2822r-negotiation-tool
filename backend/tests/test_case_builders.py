@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from app import demo_case
-from app.case_builders import apply_analysis, apply_design, build_graph, build_prediction, build_quiz
+from app.case_builders import apply_analysis, apply_design, apply_quiz_retries, build_graph, build_prediction, build_quiz
 from app.case_prompts import analyst_user_message
 from app.case_schemas import (
     Case,
@@ -12,6 +12,8 @@ from app.case_schemas import (
     PredictionOut,
     QuizOut,
     QuizQuestionOut,
+    QuizRetriesOut,
+    QuizRetryOut,
     SimLabelOut,
     SimOutcome,
     SourceRefOut,
@@ -48,12 +50,52 @@ def test_citation_to_unknown_document_is_dropped():
     assert citations == []
 
 
+NO_RETRY = dict(retry_prompt="", retry_options=[], retry_correct_index=0)
+
+
+def _question(prompt: str, **retry) -> QuizQuestionOut:
+    return QuizQuestionOut(
+        kind="single_choice", topic="fact", prompt=prompt, options=["a", "b", "c"], correct_index=1, explanation="e", sources=[], **retry
+    )
+
+
+def test_quiz_keeps_a_real_retry_and_drops_copies_or_broken_ones():
+    quiz = build_quiz(
+        _analyzed_case(),
+        QuizOut(
+            questions=[
+                _question("When does the port close?", retry_prompt="A ship arrives at 1am. What happens?", retry_options=[" x ", "y", ""], retry_correct_index=0),
+                _question("Same?", retry_prompt="same?", retry_options=["x", "y"], retry_correct_index=0),
+                _question("Broken?", retry_prompt="Other angle?", retry_options=["x", "y"], retry_correct_index=4),
+            ]
+        ),
+    )
+    first, copy, broken = quiz.questions
+    assert first.retry is not None and sorted(first.retry.options) == ["x", "y"]
+    assert first.retry.options[first.retry.correct_index] == "x"  # shuffled, but still the right answer
+    assert copy.retry is None and broken.retry is None
+    # Without a retry the second try asks the original question again.
+    assert broken.second_try().prompt == "Broken?" and broken.second_try().correct_index == 1
+
+
+def test_retries_can_be_added_to_an_existing_quiz():
+    quiz = build_quiz(_analyzed_case(), QuizOut(questions=[_question("Q one?", **NO_RETRY), _question("Q two?", **NO_RETRY)]))
+    out = QuizRetriesOut(
+        retries=[
+            QuizRetryOut(question_id="q1", prompt="Q one, another way?", options=["m", "n", "o"], correct_index=2),
+            QuizRetryOut(question_id="q9", prompt="Unknown question?", options=["m", "n"], correct_index=0),
+        ]
+    )
+    assert apply_quiz_retries(quiz, out) == 1
+    assert quiz.questions[0].retry is not None and quiz.questions[1].retry is None
+
+
 def test_quiz_drops_invalid_questions_and_fixes_true_false_options():
     case = _analyzed_case()
     out = QuizOut(
         questions=[
-            QuizQuestionOut(kind="true_false", topic="fact", prompt="p", options=["Yes", "No"], correct_index=0, explanation="e", sources=[]),
-            QuizQuestionOut(kind="single_choice", topic="fact", prompt="bad", options=["a", "b", "c"], correct_index=5, explanation="e", sources=[]),
+            QuizQuestionOut(kind="true_false", topic="fact", prompt="p", options=["Yes", "No"], correct_index=0, explanation="e", sources=[], **NO_RETRY),
+            QuizQuestionOut(kind="single_choice", topic="fact", prompt="bad", options=["a", "b", "c"], correct_index=5, explanation="e", sources=[], **NO_RETRY),
             QuizQuestionOut(
                 kind="single_choice",
                 topic="fact",
@@ -65,6 +107,7 @@ def test_quiz_drops_invalid_questions_and_fixes_true_false_options():
                     SourceRefOut(type="doc", doc_id="d1", quote="The port closes at midnight", experiment_id="", round=0),
                     SourceRefOut(type="sim", doc_id="", quote="", experiment_id="e99", round=1),
                 ],
+                **NO_RETRY,
             ),
         ]
     )

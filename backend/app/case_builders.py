@@ -6,6 +6,8 @@ anything referring to an unknown document, experiment or node is dropped.
 
 from __future__ import annotations
 
+import random
+
 from .case_schemas import (
     LEANING_VALUE,
     LEVEL_VALUE,
@@ -36,6 +38,8 @@ from .case_schemas import (
     Quiz,
     QuizOut,
     QuizQuestion,
+    QuizRetriesOut,
+    QuizRetry,
     SimLabelOut,
     SourceRef,
     Stakeholder,
@@ -267,9 +271,38 @@ def build_quiz(case: Case, out: QuizOut) -> Quiz:
                 correct_index=q.correct_index,
                 explanation=q.explanation,
                 sources=sources,
+                retry=_retry(q.kind, q.prompt, q.retry_prompt, q.retry_options, q.retry_correct_index),
             )
         )
     return Quiz(questions=questions[:12])
+
+
+def _retry(kind: str, prompt: str, retry_prompt: str, retry_options: list[str], correct_index: int) -> QuizRetry | None:
+    """A usable second-try question, or None (the UI then asks the original again)."""
+    options = ["True", "False"] if kind == "true_false" else [o.strip() for o in retry_options if o.strip()]
+    retry_prompt = retry_prompt.strip()
+    if not retry_prompt or retry_prompt.lower() == prompt.strip().lower():
+        return None
+    if not (2 <= len(options) <= 5) or not (0 <= correct_index < len(options)):
+        return None
+    if kind != "true_false":
+        # Models tend to put the right answer first; shuffle so its position gives nothing away.
+        order = list(range(len(options)))
+        random.Random(retry_prompt).shuffle(order)
+        options, correct_index = [options[i] for i in order], order.index(correct_index)
+    return QuizRetry(prompt=retry_prompt, options=options, correct_index=correct_index)
+
+
+def apply_quiz_retries(quiz: Quiz, out: QuizRetriesOut) -> int:
+    """Attach retries written after the fact (for quizzes made before retries existed). Returns how many stuck."""
+    by_id = {r.question_id: r for r in out.retries}
+    added = 0
+    for q in quiz.questions:
+        r = by_id.get(q.id)
+        if r is not None and (retry := _retry(q.kind, q.prompt, r.prompt, r.options, r.correct_index)):
+            q.retry = retry
+            added += 1
+    return added
 
 
 # ---------------------------------------------------------------------------

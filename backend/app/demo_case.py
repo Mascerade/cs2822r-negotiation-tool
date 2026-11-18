@@ -228,6 +228,9 @@ def quiz(_system: str, prompt: str) -> QuizOut:
                 correct_index=1,
                 explanation="The hospital denied it, so never repeat the rumor.",
                 sources=[doc_src],
+                retry_prompt="You can safely cite the clinic disease rumor at the table.",
+                retry_options=["True", "False"],
+                retry_correct_index=1,
             ),
             QuizQuestionOut(
                 kind="single_choice",
@@ -237,6 +240,9 @@ def quiz(_system: str, prompt: str) -> QuizOut:
                 correct_index=1,
                 explanation="Shared goals cooled things down. Start there.",
                 sources=[sim_src],
+                retry_prompt="They arrive tense. What do you say first?",
+                retry_options=["Your bottom line", "What you both want", "A deadline"],
+                retry_correct_index=1,
             ),
             QuizQuestionOut(
                 kind="single_choice",
@@ -246,6 +252,9 @@ def quiz(_system: str, prompt: str) -> QuizOut:
                 correct_index=1,
                 explanation="Every profile put calm first. Offer a way to keep it.",
                 sources=[sim_src],
+                retry_prompt="Which offer would they value most?",
+                retry_options=["A press release", "A plan that avoids unrest", "More meetings"],
+                retry_correct_index=1,
             ),
             QuizQuestionOut(
                 kind="true_false",
@@ -255,6 +264,9 @@ def quiz(_system: str, prompt: str) -> QuizOut:
                 correct_index=0,
                 explanation="Your brief sets one. Use it for urgency, carefully.",
                 sources=[doc_src],
+                retry_prompt="You can let the talks run past your brief's deadline.",
+                retry_options=["True", "False"],
+                retry_correct_index=1,
             ),
         ]
     )

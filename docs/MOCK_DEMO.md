@@ -27,7 +27,7 @@ To find a case id, look in `backend/data/cases/`: each file name is a case id.
 |---|---|---|
 | Upload | Drop any files, or click **Use the demo case** | Ignores the files and loads the recorded case (about 3 s) |
 | Explore | Click **Start exploring** | Designing, then 8 simulations with live rings, then the conclusions (about 20 s) |
-| Learn | Answer the quiz | The real quiz, with the right answers checked |
+| Learn | Answer the quiz, then review what you missed | The real quiz; each miss comes back asked a new way |
 | Strategize | Click the input, or the first suggestion | Fills in the recorded move. Press Enter: matching, 3 simulations, then the recorded prediction (about 10 s) |
 
 Any move you type returns the recorded result. Opening a simulation shows its full real transcript. Pause, coach notes and Retry are disabled in the demo.

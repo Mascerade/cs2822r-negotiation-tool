@@ -356,6 +356,14 @@ class SourceRef(BaseModel):
     round: int | None = None
 
 
+class QuizRetry(BaseModel):
+    """The same point asked a different way, for the second try after a miss."""
+
+    prompt: str
+    options: list[str]
+    correct_index: int
+
+
 class QuizQuestion(BaseModel):
     id: str
     kind: Literal["true_false", "single_choice"]
@@ -365,12 +373,19 @@ class QuizQuestion(BaseModel):
     correct_index: int
     explanation: str
     sources: list[SourceRef] = []
+    retry: QuizRetry | None = None
+
+    def second_try(self) -> QuizRetry:
+        """Quizzes written before retries existed fall back to asking the same question again."""
+        return self.retry or QuizRetry(prompt=self.prompt, options=self.options, correct_index=self.correct_index)
 
 
 class QuizAnswer(BaseModel):
     question_id: str
     choice: int
     correct: bool
+    # 1 = the first pass, which is the score; 2 = the second try on a missed question.
+    attempt: Literal[1, 2] = 1
     answered_at: datetime = Field(default_factory=utcnow)
 
 
@@ -395,15 +410,30 @@ class QuizQuestionOut(BaseModel):
     correct_index: int
     explanation: str = Field(description="One sentence, at most 25 words: why, and what to do with it.")
     sources: list[SourceRefOut]
+    retry_prompt: str = Field(description="The same point asked a different way for a second try: new wording, never a copy. At most 20 words.")
+    retry_options: list[str] = Field(description="Options for the retry. For true_false exactly ['True', 'False']. For single_choice 3 or 4 new options, each at most eight words.")
+    retry_correct_index: int
 
 
 class QuizOut(BaseModel):
     questions: list[QuizQuestionOut] = Field(description="8 to 12 questions, most important first.")
 
 
+class QuizRetryOut(BaseModel):
+    question_id: str
+    prompt: str = Field(description="The same point asked a different way: new wording, never a copy. At most 20 words.")
+    options: list[str] = Field(description="For a true_false question exactly ['True', 'False']. Otherwise 3 or 4 new options, each at most eight words.")
+    correct_index: int
+
+
+class QuizRetriesOut(BaseModel):
+    retries: list[QuizRetryOut] = Field(description="One per question, in the same order.")
+
+
 class AnswerIn(BaseModel):
     question_id: str
     choice: int
+    attempt: Literal[1, 2] = 1
 
 
 # ---------------------------------------------------------------------------

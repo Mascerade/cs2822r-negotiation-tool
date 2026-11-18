@@ -9,7 +9,7 @@ Three steps, in order. A step opens only when the previous one is done, and the 
 | Step | The user | Behind it |
 |---|---|---|
 | **1 Explore** | Drops files, checks You vs Them, presses Start. | Sonnet reads everything; code picks a matrix of strategies × guesses about the other side; Haiku pairs negotiate in parallel; Sonnet synthesizes; code scores. |
-| **2 Learn** | Answers 8 to 12 true/false or multiple-choice questions. | Quiz written from facts and insights. Continue unlocks after the last answer. |
+| **2 Learn** | Answers 8 to 12 true/false or multiple-choice questions, then reviews the misses: reads why, then answers the same point asked a new way. | Quiz written from facts and insights, each question with a reworded retry (options shuffled in code). The first pass is the score; the summary shows first try, fixed on review, still to learn. Continue unlocks after the last first-pass answer. |
 | **3 Strategize** | Types a move, reads the verdict. | Reuses matching runs, or runs 3 new ones (early read), then up to 6, and predicts how the map shifts. |
 
 Finished steps can be revisited from the stepper. Future steps can't be opened.
@@ -79,7 +79,7 @@ The UI shows five bars; tap for the reason. Worked examples are in `VISION.md` a
 | `POST .../side`, `.../brief`, `GET .../estimate` | Switch side, optional idea chat, cost |
 | `POST .../explore`, `.../explore/stop` | Run step 1 |
 | `POST .../advance` | Next step (gated) |
-| `POST .../quiz/answers` | Answer (Learn and later) |
+| `POST .../quiz/answers` | Answer (Learn and later). `attempt: 2` is the second try on a missed question, kept apart from the first. |
 | `POST .../strategies`, `.../strategies/{tid}/stop` | Test a move (Strategize only) |
 | `POST .../retry`, `.../prepare`, `.../explore/retry-failed` | Recover from errors; rerun only failed simulations |
 | `/api/runs/{id}` (+ events, pause, resume, stop, notes) | One simulation |

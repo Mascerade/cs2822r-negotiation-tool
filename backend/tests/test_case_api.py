@@ -225,6 +225,37 @@ def test_quiz_answers_are_recorded_and_replaced(client):
     assert len(answers) == 1 and answers[0]["correct"] is True
 
 
+def _wrong(question):
+    return (question["correct_index"] + 1) % len(question["options"])
+
+
+def test_second_try_only_for_missed_questions_and_kept_apart(client):
+    case = _learning_case(client)
+    url = f"/api/cases/{case['id']}/quiz/answers"
+    missed, right = case["quiz"]["questions"][:2]
+    client.post(url, json={"question_id": missed["id"], "choice": _wrong(missed)})
+    client.post(url, json={"question_id": right["id"], "choice": right["correct_index"]})
+
+    assert client.post(url, json={"question_id": right["id"], "choice": 0, "attempt": 2}).status_code == 409
+    retry = missed["retry"]
+    second = client.post(url, json={"question_id": missed["id"], "choice": retry["correct_index"], "attempt": 2}).json()
+    assert second["correct"] is True and second["attempt"] == 2
+
+    answers = client.get(f"/api/cases/{case['id']}").json()["quiz"]["answers"]
+    first = next(a for a in answers if a["question_id"] == missed["id"] and a["attempt"] == 1)
+    assert first["correct"] is False  # the first-pass score stays what it was
+    assert len(answers) == 3
+
+
+def test_second_tries_do_not_count_toward_moving_on(client):
+    case = _learning_case(client)
+    url = f"/api/cases/{case['id']}/quiz/answers"
+    q1 = case["quiz"]["questions"][0]
+    client.post(url, json={"question_id": q1["id"], "choice": _wrong(q1)})
+    client.post(url, json={"question_id": q1["id"], "choice": 0, "attempt": 2})
+    assert client.post(f"/api/cases/{case['id']}/advance").status_code == 409
+
+
 def test_bad_answer_is_rejected(client):
     case = _learning_case(client)
     response = client.post(f"/api/cases/{case['id']}/quiz/answers", json={"question_id": "q1", "choice": 9})
