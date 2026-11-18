@@ -5,6 +5,8 @@ import type {
   FactStatus,
   InsightKind,
   Party,
+  QuizQuestion,
+  QuizRetry,
   SimOutcome,
   Strategy,
 } from '../api/caseTypes'
@@ -60,4 +62,9 @@ export function outcomeTone(e: Experiment): 'deal' | 'walk' | 'none' | 'error' |
   if (e.status === 'running') return 'live'
   if (e.status !== 'complete' || !e.outcome) return 'idle'
   return e.outcome.end_reason === 'agreement' ? 'deal' : e.outcome.end_reason === 'walk_away' ? 'walk' : 'none'
+}
+
+/** The second-try question for a missed one. Quizzes made before retries ask the original again. */
+export function secondTry(q: QuizQuestion): QuizRetry {
+  return q.retry ?? { prompt: q.prompt, options: q.options, correct_index: q.correct_index }
 }

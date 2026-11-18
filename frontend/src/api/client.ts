@@ -63,8 +63,8 @@ const realApi = {
   retry: (id: string) => postJson<Case>(`/api/cases/${id}/retry`),
   prepare: (id: string) => postJson<Case>(`/api/cases/${id}/prepare`),
   advance: (id: string) => postJson<Case>(`/api/cases/${id}/advance`),
-  answer: (id: string, question_id: string, choice: number) =>
-    postJson<QuizAnswer>(`/api/cases/${id}/quiz/answers`, { question_id, choice }),
+  answer: (id: string, question_id: string, choice: number, attempt: 1 | 2 = 1) =>
+    postJson<QuizAnswer>(`/api/cases/${id}/quiz/answers`, { question_id, choice, attempt }),
   testStrategy: (id: string, text: string) => postJson<StrategyTest>(`/api/cases/${id}/strategies`, { text }),
   stopStrategy: (id: string, testId: string) => postJson<Case>(`/api/cases/${id}/strategies/${testId}/stop`),
   subscribeCase(id: string, onEvent: (event: CaseEvent) => void): Unsubscribe {

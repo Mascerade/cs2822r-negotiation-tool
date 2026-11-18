@@ -11,6 +11,7 @@ from .case_schemas import (
     CounterpartProfile,
     Experiment,
     GraphState,
+    Quiz,
     Strategy,
 )
 from .schemas import Run
@@ -282,8 +283,23 @@ Rules:
 - The explanation is one sentence: why the answer is right, and what to do with it at the table.
 - Give at least one source per question: a document (verbatim quote with its id) or a simulation (experiment id and round).
 - Never write experiment ids (e1, e2, ...) in any text field; sources are linked separately. Say "in most runs" or name the strategy instead.
+- Every question also gets a retry: the same point asked a different way, for someone who got it wrong and has just read the explanation. Change the angle, not only the words (ask for the consequence, the reverse case, or apply it to a situation), and use new options, so remembering the first answer's position doesn't help. A true_false retry may flip which answer is right.
 
 Write tight: short plain words, no filler, no hedging. Respect every word limit in the output schema; the user reads this on a phone between meetings."""
+
+
+QUIZ_RETRY_SYSTEM = """You add a second-try question to each question of an existing negotiation-prep quiz. The user got the original wrong and has just read its explanation.
+
+For each question, write the same point asked a different way. Change the angle, not only the words: ask for the consequence, the reverse case, or apply it to a situation at the table. Use new options, so remembering where the first answer sat doesn't help. Keep the question's kind: true_false stays true_false with options exactly ["True", "False"] (which one is right may flip); single_choice gets 3 or 4 options, exactly one correct, wrong ones plausible. Base every answer on the original question, its correct answer and its explanation; add no new facts. Never write experiment ids.
+
+Write tight: short plain words. Respect every word limit in the output schema."""
+
+
+def quiz_retry_user_message(quiz: Quiz) -> str:
+    return "Questions:\n" + "\n".join(
+        f"- id {q.id} ({q.kind}): {q.prompt} | Options: {' / '.join(q.options)} | Correct: {q.options[q.correct_index]} | Why: {q.explanation}"
+        for q in quiz.questions
+    )
 
 
 def quiz_user_message(case: Case) -> str:

@@ -17,6 +17,7 @@ import type {
 } from '../api/caseTypes'
 import { ApiError } from '../api/errors'
 import type { CostEntry, Run } from '../api/types'
+import { secondTry } from '../lib/caseHelpers'
 import { setMockMove } from './hint'
 
 interface Fixture {
@@ -321,18 +322,19 @@ export const mockApi: Api = {
   async advance(id: string) {
     const c = need(id)
     if (c.stage === 'explore' && c.status === 'explored' && c.quiz) c.stage = 'learn'
-    else if (c.stage === 'learn' && c.quiz && c.quiz.questions.every((q) => c.quiz!.answers.some((a) => a.question_id === q.id))) {
+    else if (c.stage === 'learn' && c.quiz && c.quiz.questions.every((q) => c.quiz!.answers.some((a) => a.question_id === q.id && a.attempt === 1))) {
       c.stage = 'strategize'
     } else throw new ApiError(409, 'Finish this step first')
     changed()
     return clone(c)
   },
-  async answer(id: string, questionId: string, choice: number) {
+  async answer(id: string, questionId: string, choice: number, attempt: 1 | 2 = 1) {
     const quiz = need(id).quiz
     const question = quiz?.questions.find((q) => q.id === questionId)
     if (!quiz || !question) throw new ApiError(409, 'Unknown question')
-    const answer: QuizAnswer = { question_id: questionId, choice, correct: choice === question.correct_index, answered_at: new Date().toISOString() }
-    quiz.answers = [...quiz.answers.filter((a) => a.question_id !== questionId), answer]
+    const correctIndex = attempt === 2 ? secondTry(question).correct_index : question.correct_index
+    const answer: QuizAnswer = { question_id: questionId, choice, correct: choice === correctIndex, attempt, answered_at: new Date().toISOString() }
+    quiz.answers = [...quiz.answers.filter((a) => !(a.question_id === questionId && a.attempt === attempt)), answer]
     changed()
     return answer
   },

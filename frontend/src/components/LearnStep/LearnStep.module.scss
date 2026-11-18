@@ -27,8 +27,66 @@
       background: $danger;
     }
 
+    &--fixed {
+      background: $you;
+    }
+
     &--now {
       background: $text;
+    }
+  }
+
+  &__eyebrow {
+    @include caption;
+    margin-bottom: $space-3;
+    font-weight: 600;
+  }
+
+  &__was {
+    margin-bottom: $space-2;
+    font: 400 #{$text-lg}/1.4 $font-ui;
+    color: $text-secondary;
+  }
+
+  &__mastery {
+    display: flex;
+    gap: 4px;
+    margin-top: $space-5;
+
+    > * {
+      height: 8px;
+      border-radius: 4px;
+    }
+  }
+
+  &__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-4;
+    margin-top: $space-3;
+    font: 500 #{$text-md}/1.4 $font-ui;
+    color: $text-secondary;
+
+    span::before {
+      content: '';
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: $space-2;
+      border-radius: 50%;
+      vertical-align: 1px;
+    }
+
+    &--right::before {
+      background: $success;
+    }
+
+    &--fixed::before {
+      background: $you;
+    }
+
+    &--wrong::before {
+      background: $danger;
     }
   }
 

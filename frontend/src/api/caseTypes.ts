@@ -174,12 +174,22 @@ export interface QuizQuestion {
   correct_index: number
   explanation: string
   sources: SourceRef[]
+  /** The same point asked another way, for the second try. Null on quizzes made before retries. */
+  retry: QuizRetry | null
+}
+
+export interface QuizRetry {
+  prompt: string
+  options: string[]
+  correct_index: number
 }
 
 export interface QuizAnswer {
   question_id: string
   choice: number
   correct: boolean
+  /** 1 = the scored first pass, 2 = the second try on a missed question. */
+  attempt: 1 | 2
   answered_at: string
 }
 

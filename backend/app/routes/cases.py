@@ -222,7 +222,7 @@ async def advance(case_id: str, request: Request) -> Case:
 @router.post("/{case_id}/quiz/answers", response_model=QuizAnswer)
 async def answer(case_id: str, body: AnswerIn, request: Request) -> QuizAnswer:
     try:
-        return await _controller(request, case_id).answer(body.question_id, body.choice)
+        return await _controller(request, case_id).answer(body.question_id, body.choice, body.attempt)
     except CaseStateError as exc:
         raise _conflict(exc) from exc
 
