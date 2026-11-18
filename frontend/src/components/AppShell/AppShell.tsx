@@ -24,7 +24,6 @@ export function AppShell({ center, right, children }: Props) {
         </Link>
         <div className={styles['app-shell__center']}>{center}</div>
         <div className={styles['app-shell__right']}>
-          {import.meta.env.VITE_MOCK === '1' && <span className={styles['app-shell__demo']}>Demo</span>}
           {right}
         </div>
       </header>

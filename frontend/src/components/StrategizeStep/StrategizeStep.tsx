@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { api } from '../../api/client'
 import type { StrategyTest } from '../../api/caseTypes'
 import { cx } from '../../lib/cx'
@@ -154,6 +155,12 @@ export function StrategizeStep() {
       <div className={styles.strategize__main}>
         <div className={styles.strategize__head}>
           <h1 className={styles.strategize__title}>The map</h1>
+          {api.liveAvailable && (
+            <Link to={`/cases/${data.id}/live`} className={styles.strategize__live}>
+              <span aria-hidden="true" />
+              Go live
+            </Link>
+          )}
           {prediction && (
             <div className={styles.strategize__toggle} role="group" aria-label="Compare">
               {(['before', 'after'] as const).map((v) => (
