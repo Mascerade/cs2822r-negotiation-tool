@@ -5,6 +5,7 @@ Prepare for a real negotiation in three guided steps:
 1. **Explore.** Drop in your materials. AI simulations try many strategies against several guesses about the other side.
 2. **Learn.** A short quiz on what matters.
 3. **Strategize.** Test a move on a map of the players and see what changes.
+4. **Go live.** Keep it open at the table: it transcribes, tracks who you are really facing, ticks off the lessons that come up, and writes the notes. Demo only for now; `docs/LIVE_SESSIONS.md` has the plan and the tech stack for the real thing (AssemblyAI streaming with speaker labels, Claude Haiku 5.5 labeling each line).
 
 `docs/V2_GUIDE.md` explains how all of it works. `VISION.md` is the product definition.
 

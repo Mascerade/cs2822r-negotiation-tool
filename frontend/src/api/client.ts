@@ -10,6 +10,7 @@ import type {
 } from './caseTypes'
 import type { CaseEvent } from './caseTypes'
 import { ApiError } from './errors'
+import type { LiveSession } from './liveTypes'
 import { mockApi } from '../mock/mockApi'
 import type { RoleKey, Run, RunEvent, TranscriptEntry } from './types'
 
@@ -67,6 +68,10 @@ const realApi = {
     postJson<QuizAnswer>(`/api/cases/${id}/quiz/answers`, { question_id, choice, attempt }),
   testStrategy: (id: string, text: string) => postJson<StrategyTest>(`/api/cases/${id}/strategies`, { text }),
   stopStrategy: (id: string, testId: string) => postJson<Case>(`/api/cases/${id}/strategies/${testId}/stop`),
+  // Live sessions need a streaming transcription provider on the server (docs/LIVE_SESSIONS.md).
+  liveAvailable: false as boolean,
+  liveSession: (_id: string): Promise<LiveSession> =>
+    Promise.reject(new ApiError(501, 'Live sessions need a transcription provider. See docs/LIVE_SESSIONS.md.')),
   subscribeCase(id: string, onEvent: (event: CaseEvent) => void): Unsubscribe {
     const source = new EventSource(`/api/cases/${id}/events`)
     source.onmessage = (message) => onEvent(JSON.parse(message.data) as CaseEvent)

@@ -1,12 +1,15 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { api } from '../../api/client'
 import type { StrategyTest } from '../../api/caseTypes'
 import { cx } from '../../lib/cx'
+import { evidenceFor } from '../../lib/evidence'
 import { useTween } from '../../lib/useTween'
 import { mockMove } from '../../mock/hint'
 import { useCaseContext } from '../../state/CaseContext'
 import { ConfidenceMeter } from '../ConfidenceMeter/ConfidenceMeter'
 import { DealStrip } from '../DealStrip/DealStrip'
+import { EvidenceCard } from '../EvidenceCard/EvidenceCard'
 import { NegotiationMap } from '../NegotiationMap/NegotiationMap'
 import { PhaseLoader } from '../PhaseLoader/PhaseLoader'
 import { SourceChip } from '../SourceChip/SourceChip'
@@ -80,6 +83,15 @@ function Result({ test }: { test: StrategyTest }) {
           )}
         </div>
       )}
+
+      <div className={styles.strategize__evidence}>
+        <h3>What this rests on</h3>
+        <EvidenceCard
+          evidence={evidenceFor(data, [...test.reused_experiment_ids, ...test.experiment_ids], { earlyRead: p.confidence.early_read })}
+          runs
+          compact
+        />
+      </div>
     </>
   )
 }
@@ -143,6 +155,12 @@ export function StrategizeStep() {
       <div className={styles.strategize__main}>
         <div className={styles.strategize__head}>
           <h1 className={styles.strategize__title}>The map</h1>
+          {api.liveAvailable && (
+            <Link to={`/cases/${data.id}/live`} className={styles.strategize__live}>
+              <span aria-hidden="true" />
+              Go live
+            </Link>
+          )}
           {prediction && (
             <div className={styles.strategize__toggle} role="group" aria-label="Compare">
               {(['before', 'after'] as const).map((v) => (

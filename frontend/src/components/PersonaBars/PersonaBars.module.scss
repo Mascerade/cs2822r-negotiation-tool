@@ -1,0 +1,87 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.personas {
+  &__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 2.6rem;
+    align-items: center;
+    gap: $space-3;
+    font: 400 #{$text-sm}/1.35 $font-ui;
+    color: $text-secondary;
+    transition: color 300ms $ease;
+
+    &--lead {
+      color: $text;
+      font-weight: 600;
+    }
+  }
+
+  &__name {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    min-width: 0;
+  }
+
+  &__new {
+    @include pill($them-deep, $them-tint);
+    flex: none;
+  }
+
+  &__track {
+    height: 6px;
+    border-radius: 3px;
+    background: $surface-hover;
+    overflow: hidden;
+  }
+
+  &__fill {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+    background: $neutral-node;
+    transition: width 600ms $ease;
+
+    &--new {
+      background: $them;
+    }
+  }
+
+  &__row--lead &__fill:not(&__fill--new) {
+    background: $text;
+  }
+
+  &__pct {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__quote {
+    margin: $space-4 0 0;
+    padding-left: $space-3;
+    border-left: 2px solid $hairline-strong;
+
+    blockquote {
+      margin: 0;
+      font: 400 #{$text-sm}/1.5 $font-ui;
+      font-style: italic;
+      color: $text;
+    }
+
+    figcaption {
+      @include caption;
+      margin-top: $space-1;
+      font-size: $text-xs;
+    }
+  }
+}

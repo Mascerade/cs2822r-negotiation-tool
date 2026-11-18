@@ -16,6 +16,7 @@ import type {
   StrategyTest,
 } from '../api/caseTypes'
 import { ApiError } from '../api/errors'
+import type { LiveSession } from '../api/liveTypes'
 import type { CostEntry, Run } from '../api/types'
 import { secondTry } from '../lib/caseHelpers'
 import { setMockMove } from './hint'
@@ -327,6 +328,13 @@ export const mockApi: Api = {
     } else throw new ApiError(409, 'Finish this step first')
     changed()
     return clone(c)
+  },
+  liveAvailable: true as boolean,
+  async liveSession(id: string): Promise<LiveSession> {
+    need(id)
+    const response = await fetch('/mock/live.json')
+    if (!response.ok) throw new ApiError(404, 'No live session recorded')
+    return (await response.json()) as LiveSession
   },
   async answer(id: string, questionId: string, choice: number, attempt: 1 | 2 = 1) {
     const quiz = need(id).quiz

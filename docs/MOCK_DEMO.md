@@ -43,3 +43,9 @@ Delete the case from the home page, or close the tab. The demo keeps its state i
 ## Speed
 
 Phase timings are the `T` constants at the top of `frontend/src/mock/mockApi.ts`.
+
+## Live session
+
+On Strategize, **Go live** replays a recorded class session (Red Cross Alpha and Global Relief, Nov 16, 2026): the transcript appears line by line while the panel tracks who they sound like, which lessons come up, the notes and the map. **End session** shows the notes and what the preparation got right and missed. Add `?speed=3` to the live URL to play faster.
+
+The session lives in `frontend/public/mock/live.json`. It is a recording of real people, so like the fixture it is git-ignored; get it from the team folder. It pairs with the Rehab Referrals case as the demo fixture. `docs/LIVE_SESSIONS.md` explains the format and the real build.

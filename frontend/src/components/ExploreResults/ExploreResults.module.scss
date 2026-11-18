@@ -155,47 +155,6 @@
     margin: $space-7 0 $space-3;
   }
 
-  &__strategies {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-
-    li {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 120px 2.5rem;
-      align-items: center;
-      gap: $space-3;
-      padding: $space-2 0;
-    }
-  }
-
-  &__strategy-name {
-    font: 400 #{$text-md}/1.4 $font-ui;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  &__strategy-bar {
-    height: 6px;
-    border-radius: 3px;
-    background: $surface-sunk;
-    overflow: hidden;
-
-    span {
-      display: block;
-      height: 100%;
-      border-radius: 3px;
-      background: $success;
-    }
-  }
-
-  &__strategy-score {
-    @include caption;
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-  }
-
   &__footer {
     position: sticky;
     bottom: 0;

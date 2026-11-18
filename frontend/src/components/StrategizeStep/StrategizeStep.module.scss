@@ -31,6 +31,22 @@
     font-size: $text-xl;
   }
 
+  &__live {
+    @include button-secondary;
+    display: inline-flex;
+    align-items: center;
+    gap: $space-2;
+    margin-right: auto;
+    text-decoration: none;
+
+    span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: $danger;
+    }
+  }
+
   &__toggle {
     display: inline-flex;
     padding: 2px;
@@ -318,6 +334,17 @@
     > button {
       @include button-quiet;
       padding-left: 0;
+    }
+  }
+
+  &__evidence {
+    margin-top: $space-5;
+    padding-top: $space-4;
+    border-top: 1px solid $hairline;
+
+    h3 {
+      @include eyebrow;
+      margin-bottom: $space-3;
     }
   }
 }

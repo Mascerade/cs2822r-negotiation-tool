@@ -1,0 +1,96 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.evidence {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+
+  &__runs {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: $space-1;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: $space-2;
+      font: 400 #{$text-sm}/1.4 $font-ui;
+    }
+
+    a {
+      color: $text;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  &__outcome {
+    margin-left: auto;
+    padding-left: $space-3;
+    white-space: nowrap;
+    color: $text-secondary;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__dot {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: $hairline-strong;
+
+    &--deal {
+      background: $success;
+    }
+
+    &--walk,
+    &--error {
+      background: $danger;
+    }
+  }
+
+  &__columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: $space-5;
+  }
+
+  &--compact &__columns {
+    grid-template-columns: 1fr;
+    gap: $space-3;
+  }
+
+  &__label {
+    @include eyebrow;
+    margin: 0 0 $space-2;
+
+    &--can {
+      color: $success;
+    }
+
+    &--cant {
+      color: $warning;
+    }
+  }
+
+  &__lines {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+
+    li {
+      font: 400 #{$text-sm}/1.45 $font-ui;
+      color: $text;
+    }
+  }
+}
