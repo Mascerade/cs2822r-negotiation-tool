@@ -52,7 +52,7 @@ Check your remaining monthly budget with `curl -H "x-api-key: $KEY" https://apis
 
 ## Cost
 
-The app shows an estimate before you explore (adjustable under "Adjust") and a running total in the top bar. With the default settings (8 simulations, up to 6 rounds), exploring a 28-document packet costs about $2.20 on the Anthropic API (roughly $0.60 plus $0.20 per simulation). A strategy test costs about $0.70 for the early read (3 simulations) and $1.30 for all 6. Prices are in `backend/app/config.py`; the estimate is in `backend/app/experiments.py`.
+The app shows an estimate before you explore (adjustable under "Adjust") and a running total in the top bar. With the default settings (8 simulations, up to 6 rounds), exploring a 28-document packet costs about $0.55 on the Anthropic API (simulations run on Haiku 5.5 at about 2 cents each; Sonnet does the rest). A strategy test costs about $0.25. See `docs/MODEL_STUDY.md` for how the models were chosen. Prices are in `backend/app/config.py`; the estimate is in `backend/app/experiments.py`.
 
 ## Tests
 

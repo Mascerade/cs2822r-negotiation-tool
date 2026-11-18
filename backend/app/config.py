@@ -21,7 +21,9 @@ _DEFAULT_MODELS = {
     # (output_config.format and strict tools), which the observer's report relies on.
     # Sonnet 4.6 supports them. The us. prefix keeps processing in the US.
     "harvard": ("us.anthropic.claude-haiku-4-5-20251001-v1:0", "us.anthropic.claude-sonnet-4-6"),
-    "anthropic": ("claude-haiku-4-5", "claude-sonnet-5-5"),
+    # Haiku 5.5 simulates as well as Haiku 4.5 at a tenth of the price (docs/MODEL_STUDY.md).
+    # The gateway keeps Haiku 4.5 until Haiku 5.5 is confirmed there.
+    "anthropic": ("claude-haiku-5-5", "claude-sonnet-5-5"),
 }
 NEGOTIATOR_MODEL = os.environ.get("NEGOTIAITOR_NEGOTIATOR_MODEL", _DEFAULT_MODELS[PROVIDER][0])
 OBSERVER_MODEL = os.environ.get("NEGOTIAITOR_OBSERVER_MODEL", _DEFAULT_MODELS[PROVIDER][1])
@@ -43,8 +45,9 @@ MAX_UPLOAD_BYTES = 20 * 1024 * 1024
 # v2 case pipeline. Every case-level call (analysis, design, synthesis, quiz, graph,
 # strategy matching and prediction) uses the observer model through LLM.structured().
 CASE_MAX_TOKENS = int(os.environ.get("NEGOTIAITOR_CASE_MAX_TOKENS", "24000"))
-CASE_EFFORT_HIGH = os.environ.get("NEGOTIAITOR_CASE_EFFORT_HIGH", "high")  # analysis and synthesis, which the user leans on most
-CASE_EFFORT_MEDIUM = os.environ.get("NEGOTIAITOR_CASE_EFFORT_MEDIUM", "medium")  # everything else
+# One level below what we started with: the model study found no loss in lessons, quiz or map.
+CASE_EFFORT_HIGH = os.environ.get("NEGOTIAITOR_CASE_EFFORT_HIGH", "medium")  # analysis and synthesis, which the user leans on most
+CASE_EFFORT_MEDIUM = os.environ.get("NEGOTIAITOR_CASE_EFFORT_MEDIUM", "low")  # everything else
 # Simulations running at once. The Harvard gateway rate-limits, so keep this modest.
 SIM_CONCURRENCY = int(os.environ.get("NEGOTIAITOR_SIM_CONCURRENCY", "4"))
 # Strategy tests: an early read after this many simulations, then continue to the max.
