@@ -8,6 +8,7 @@ import { useCaseContext } from '../../state/CaseContext'
 import { ConfidenceMeter } from '../ConfidenceMeter/ConfidenceMeter'
 import { SimGrid } from '../SimGrid/SimGrid'
 import { SourceChip } from '../SourceChip/SourceChip'
+import { StrategyMatrix } from '../StrategyMatrix/StrategyMatrix'
 import styles from './ExploreResults.module.scss'
 
 const SHOWN = 5
@@ -117,23 +118,8 @@ export function ExploreResults() {
         </button>
       )}
 
-      <h2 className={styles.results__section}>Strategies</h2>
-      <ul className={styles.results__strategies}>
-        {synthesis.strategies.map((s) => {
-          const strategy = data.strategies.find((x) => x.id === s.strategy_id)
-          return (
-            <li key={s.strategy_id} title={s.takeaway || strategy?.summary}>
-              <span className={styles['results__strategy-name']}>{strategy?.name}</span>
-              <span className={styles['results__strategy-bar']} aria-hidden="true">
-                <span style={{ width: `${s.total ? (s.deals / s.total) * 100 : 0}%` }} />
-              </span>
-              <span className={styles['results__strategy-score']}>
-                {s.deals}/{s.total}
-              </span>
-            </li>
-          )
-        })}
-      </ul>
+      <h2 className={styles.results__section}>What we tested</h2>
+      <StrategyMatrix experiments={designed} />
 
       {!revisiting && (
         <footer className={styles.results__footer}>

@@ -8,9 +8,9 @@ Three steps, in order. A step opens only when the previous one is done, and the 
 
 | Step | The user | Behind it |
 |---|---|---|
-| **1 Explore** | Drops files, checks You vs Them, presses Start. | Sonnet reads everything; code picks a matrix of strategies × guesses about the other side; Haiku pairs negotiate in parallel; Sonnet synthesizes; code scores. |
+| **1 Explore** | Drops files, checks You vs Them, presses Start. | Sonnet reads everything; code picks a matrix of strategies × guesses about the other side; Haiku pairs negotiate in parallel; Sonnet synthesizes; code scores. "What we tested" shows every run as a strategy × counterpart grid; each strategy opens an evidence card whose "Can say" and "Can't say" lines are written by code from the counts (`lib/evidence.ts`). |
 | **2 Learn** | Answers 8 to 12 true/false or multiple-choice questions, then reviews the misses: reads why, then answers the same point asked a new way. | Quiz written from facts and insights, each question with a reworded retry (options shuffled in code). The first pass is the score; the summary shows first try, fixed on review, still to learn. Continue unlocks after the last first-pass answer. |
-| **3 Strategize** | Types a move, reads the verdict. | Reuses matching runs, or runs 3 new ones (early read), then up to 6, and predicts how the map shifts. |
+| **3 Strategize** | Types a move, reads the verdict. | Reuses matching runs, or runs 3 new ones (early read), then up to 6, and predicts how the map shifts. "What this rests on" lists those runs with the same can/can't-say card. |
 
 Finished steps can be revisited from the stepper. Future steps can't be opened.
 

@@ -2,11 +2,13 @@ import { useState } from 'react'
 import { api } from '../../api/client'
 import type { StrategyTest } from '../../api/caseTypes'
 import { cx } from '../../lib/cx'
+import { evidenceFor } from '../../lib/evidence'
 import { useTween } from '../../lib/useTween'
 import { mockMove } from '../../mock/hint'
 import { useCaseContext } from '../../state/CaseContext'
 import { ConfidenceMeter } from '../ConfidenceMeter/ConfidenceMeter'
 import { DealStrip } from '../DealStrip/DealStrip'
+import { EvidenceCard } from '../EvidenceCard/EvidenceCard'
 import { NegotiationMap } from '../NegotiationMap/NegotiationMap'
 import { PhaseLoader } from '../PhaseLoader/PhaseLoader'
 import { SourceChip } from '../SourceChip/SourceChip'
@@ -80,6 +82,15 @@ function Result({ test }: { test: StrategyTest }) {
           )}
         </div>
       )}
+
+      <div className={styles.strategize__evidence}>
+        <h3>What this rests on</h3>
+        <EvidenceCard
+          evidence={evidenceFor(data, [...test.reused_experiment_ids, ...test.experiment_ids], { earlyRead: p.confidence.early_read })}
+          runs
+          compact
+        />
+      </div>
     </>
   )
 }
