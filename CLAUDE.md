@@ -1,13 +1,13 @@
 # CLAUDE.md
 
-NegotiAItor helps someone prepare for a real two-party negotiation in three steps: Explore (Sonnet reads the user's materials, then many Haiku-vs-Haiku simulations try strategies against sampled guesses about the counterpart), Learn (a quiz), and Strategize (a read-only map plus strategy tests). `VISION.md` defines the product, `docs/V2_GUIDE.md` explains how it works, `README.md` covers setup. `PLAN.md` is the original v1 brief. Inside Claude Code, unset `ANTHROPIC_BASE_URL` before starting the backend.
+NegotiAItor helps someone prepare for a real two-party negotiation in three steps: Explore (Sonnet reads the user's materials, then many Haiku-vs-Haiku simulations try strategies against sampled guesses about the counterpart), Learn (a quiz), and Strategize (a read-only map plus strategy tests). `VISION.md` defines the product, `docs/V2_GUIDE.md` explains how it works, `README.md` covers setup. `PLAN.md` is the original v1 brief. `docs/MODEL_STUDY.md` explains which models run by default. Inside Claude Code, unset `ANTHROPIC_BASE_URL` before starting the backend.
 
 ## Hard rules
 
 - **Never read `api-key.json`** (no `cat`, Read, grep, or printing its contents or the key). Code may load it through `config.load_api_key()`. When a script needs the key, go through that function and never print the value.
 - `negotiation-docs/` holds case materials that may not be ours to share. Don't commit them.
 - Lean toward asking the user questions when a decision is theirs to make.
-- Any run against the real API costs money (on the 28-document reference case: exploring with 8 simulations is about $2.20, roughly $0.60 plus $0.20 per simulation; a strategy test is about $0.70 for the early read and $1.30 for all six). Say so before starting one, and prefer the fake LLM or demo mode.
+- Any run against the real API costs money (on the 28-document reference case with the default models: exploring with 8 simulations is about $0.55, a strategy test about $0.25; the old Haiku 4.5 setup was about four times that). Say so before starting one, and prefer the fake LLM or demo mode.
 
 ## Commands
 
@@ -50,7 +50,7 @@ The v1 engine, which every simulation runs on:
 - **The adapter keeps each side's information private.** In `build_run_setup`, role `a` is always the user (their private docs plus the strategy) and role `b` the counterpart (shared docs plus the profile). `test_experiments.py` checks neither leaks.
 
 - **Negotiator message lists must stay append-only.** `negotiator_messages()` has to produce, for turn N+1, an exact extension of turn N's list; otherwise the prompt cache stops hitting. Don't put per-turn state (timestamps, the "current" proposal) into earlier messages. A test enforces this: `test_message_prefix_is_stable_between_turns`.
-- **Each agent sees only its own material.** It gets its private docs, the shared docs, and coach notes addressed to it. The observer sees everything. Thinking blocks are replayed only to the agent that produced them, and they're required alongside its tool calls because Haiku runs with `budget_tokens` thinking.
+- **Each agent sees only its own material.** It gets its private docs, the shared docs, and coach notes addressed to it. The observer sees everything. Thinking blocks are replayed only to the agent that produced them, and they're required alongside its tool calls because the negotiator thinks (a fixed budget on Haiku 4.5, adaptive with an effort level on newer models; see `negotiator_thinking()`).
 - **Formal moves only happen through the `negotiation_action` tool.** The engine validates each one: accepting when nothing is on the table is marked `valid=False`.
 
 ## Harvard gateway quirks (provider `harvard`)

@@ -161,6 +161,13 @@ class HarvardBedrockClient(AsyncAnthropicBedrock):
         return None  # Skip AWS signing; x-api-key is already in the default headers.
 
 
+def negotiator_thinking() -> dict[str, Any]:
+    """Haiku 4.5 needs a fixed budget; newer models reject one and take an effort level."""
+    if config.NEGOTIATOR_BUDGET_THINKING:
+        return {"thinking": {"type": "enabled", "budget_tokens": config.NEGOTIATOR_THINKING_BUDGET}}
+    return {"thinking": {"type": "adaptive"}, "output_config": {"effort": config.NEGOTIATOR_EFFORT}}
+
+
 class AnthropicLLM:
     def __init__(
         self,
@@ -182,7 +189,7 @@ class AnthropicLLM:
             messages=_cache_conversation(messages),  # type: ignore[arg-type]
             tools=[NEGOTIATION_ACTION_TOOL],  # type: ignore[list-item]
             tool_choice={"type": "auto", "disable_parallel_tool_use": True},
-            thinking={"type": "enabled", "budget_tokens": config.NEGOTIATOR_THINKING_BUDGET},
+            **negotiator_thinking(),
         ) as stream:
             async for chunk in stream.text_stream:
                 await on_text(chunk)

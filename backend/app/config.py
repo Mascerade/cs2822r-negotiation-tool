@@ -21,15 +21,20 @@ _DEFAULT_MODELS = {
     # (output_config.format and strict tools), which the observer's report relies on.
     # Sonnet 4.6 supports them. The us. prefix keeps processing in the US.
     "harvard": ("us.anthropic.claude-haiku-4-5-20251001-v1:0", "us.anthropic.claude-sonnet-4-6"),
-    "anthropic": ("claude-haiku-4-5", "claude-sonnet-5-5"),
+    # Haiku 5.5 simulates as well as Haiku 4.5 at a tenth of the price (docs/MODEL_STUDY.md).
+    # The gateway keeps Haiku 4.5 until Haiku 5.5 is confirmed there.
+    "anthropic": ("claude-haiku-5-5", "claude-sonnet-5-5"),
 }
 NEGOTIATOR_MODEL = os.environ.get("NEGOTIAITOR_NEGOTIATOR_MODEL", _DEFAULT_MODELS[PROVIDER][0])
 OBSERVER_MODEL = os.environ.get("NEGOTIAITOR_OBSERVER_MODEL", _DEFAULT_MODELS[PROVIDER][1])
 
 # Haiku 4.5 takes a fixed thinking budget. A small one fixes basic misjudgments (e.g. countering
 # below an offer that already beats your goal) for a few tenths of a cent per turn.
+# Newer models reject budgets and think adaptively instead, steered by effort.
 NEGOTIATOR_THINKING_BUDGET = 1500
-NEGOTIATOR_MAX_TOKENS = 1500 + NEGOTIATOR_THINKING_BUDGET
+NEGOTIATOR_BUDGET_THINKING = "haiku-4-5" in NEGOTIATOR_MODEL
+NEGOTIATOR_EFFORT = os.environ.get("NEGOTIAITOR_NEGOTIATOR_EFFORT", "low")
+NEGOTIATOR_MAX_TOKENS = 1500 + NEGOTIATOR_THINKING_BUDGET if NEGOTIATOR_BUDGET_THINKING else 8000
 DEBRIEF_MAX_TOKENS = 4000
 OBSERVER_MAX_TOKENS = 32000
 OBSERVER_EFFORT = "high"
@@ -39,9 +44,10 @@ MAX_UPLOAD_BYTES = 20 * 1024 * 1024
 
 # v2 case pipeline. Every case-level call (analysis, design, synthesis, quiz, graph,
 # strategy matching and prediction) uses the observer model through LLM.structured().
-CASE_MAX_TOKENS = 24000
-CASE_EFFORT_HIGH = "high"  # analysis and synthesis, which the user leans on most
-CASE_EFFORT_MEDIUM = "medium"  # everything else
+CASE_MAX_TOKENS = int(os.environ.get("NEGOTIAITOR_CASE_MAX_TOKENS", "24000"))
+# One level below what we started with: the model study found no loss in lessons, quiz or map.
+CASE_EFFORT_HIGH = os.environ.get("NEGOTIAITOR_CASE_EFFORT_HIGH", "medium")  # analysis and synthesis, which the user leans on most
+CASE_EFFORT_MEDIUM = os.environ.get("NEGOTIAITOR_CASE_EFFORT_MEDIUM", "low")  # everything else
 # Simulations running at once. The Harvard gateway rate-limits, so keep this modest.
 SIM_CONCURRENCY = int(os.environ.get("NEGOTIAITOR_SIM_CONCURRENCY", "4"))
 # Strategy tests: an early read after this many simulations, then continue to the max.
@@ -61,6 +67,8 @@ class ModelPrice:
 
 PRICING: dict[str, ModelPrice] = {
     "claude-haiku-4-5": ModelPrice(input=1.00, output=5.00, cache_write=1.25, cache_read=0.10),
+    # Rates for prompts up to 100K tokens; longer prompts cost 5x, which our turns never reach.
+    "claude-haiku-5-5": ModelPrice(input=0.10, output=0.50, cache_write=0.125, cache_read=0.01),
     "claude-sonnet-5-5": ModelPrice(input=2.00, output=10.00, cache_write=2.50, cache_read=0.20),
     # Models the observer's server-side refusal fallback may route to.
     "claude-sonnet-5": ModelPrice(input=2.00, output=10.00, cache_write=2.50, cache_read=0.20),
