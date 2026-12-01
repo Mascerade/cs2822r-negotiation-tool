@@ -16,9 +16,14 @@ python3 eval/build_dataset.py   # fetches the corpora once, converts them, write
 
 All three are dialogues between real people, recorded with both sides' private briefs. Raw files go to `eval/raw/` and converted cases to `eval/cases/<source>.jsonl`. Both folders are git-ignored; rebuild them with the command above.
 
-## The v1 sample
+## Splits
 
-`eval/splits/v1.json` (committed) names the cases we score: 100 CaSiNo, 100 CraigslistBargain and 50 Deal or No Deal, drawn at random with seed 2822. Every run scores the same 250 cases. At about $0.40 per case with the default models, a full pass costs about $100, so start with a slice.
+Committed so every run scores the same cases:
+
+- `splits/v1.json`: 250 ids drawn with seed 2822. The first 100 in shuffled order were scored as `v1-100`.
+- `splits/v2-300.json`: those 100 plus 200 more (120 CaSiNo, 120 CraigslistBargain, 60 Deal or No Deal in all). Run it with `run_eval.py --split v2-300.json`. About $0.18 per case.
+
+Results tables are in `results/`.
 
 ## Case format
 
@@ -51,15 +56,9 @@ Each line of `eval/cases/<source>.jsonl` is one case:
   - Deal or No Deal: `counterpart_values`
 - **Whose side we take:** it alternates, to avoid bias. CaSiNo alternates the two campers, and CraigslistBargain alternates seller and buyer. Deal or No Deal uses the side the file was recorded from.
 
-## What each case lets us measure
+## Metrics
 
-| Metric | Ground truth used | Question |
-|---|---|---|
-| Hidden-brief recall | `counterpart_priorities` / `counterpart_target` / `counterpart_values` | Did one of our guessed personas match their real priorities, or come within range of their real target? |
-| Argument recall | `counterpart_said` (plus CaSiNo strategy labels) | What share of the arguments they really made did our simulations or lessons predict? |
-| Outcome hit | `outcome` | Did the real outcome (deal or not; the price or split) fall inside our predicted range? |
-| Calibration | `outcome` and `counterpart_said` | Do high-confidence lessons come true more often than low-confidence ones? |
-| Baseline gap | All of the above | Does NegotiAItor beat one plain Sonnet call that reads the same documents and predicts the same things? |
+How cases are run, judged and scored, with results, is in the repo `README.md` ("Does it predict real people?").
 
 ## Limits
 

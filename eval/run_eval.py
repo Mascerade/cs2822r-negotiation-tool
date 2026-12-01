@@ -31,6 +31,7 @@ parser.add_argument("--n", type=int, default=100)
 parser.add_argument("--gate", type=int, default=20, help="check coverage after this many cases; 0 = never")
 parser.add_argument("--parallel", type=int, default=5)
 parser.add_argument("--only", nargs="*", help="case ids to run (overrides --n)")
+parser.add_argument("--split", help="a split file in eval/splits/ that lists exact case ids (overrides --n)")
 parser.add_argument("--backfill-baseline-outcome", action="store_true",
                     help="score the baseline's predicted outcome on results saved before that was judged (no re-runs)")
 ARGS = parser.parse_args()
@@ -62,6 +63,11 @@ def load_cases() -> list[dict]:
             pool[c["id"]] = c
     if ARGS.only:
         return [pool[i] for i in ARGS.only]
+    if ARGS.split:
+        listed = json.loads((EVAL / "splits" / ARGS.split).read_text())["cases"]
+        ids = [i for source in listed.values() for i in source]
+        random.Random("v1-order").shuffle(ids)
+        return [pool[i] for i in ids]
     picked = []
     for source, share in SHARE.items():
         ids = sorted(split[source])
