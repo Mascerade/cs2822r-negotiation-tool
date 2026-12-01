@@ -51,8 +51,8 @@ def block(rows: list[dict]) -> list[str]:
     s = lambda key: lambda r: r["scores"].get(key)  # noqa: E731
     half = lambda key: lambda r: None if r["scores"].get(key) is None else r["scores"][key] >= 0.5  # noqa: E731
     return [
-        row("Real outcome predicted (any simulation / the baseline's one guess)", *pair(s("outcome_covered"), s("baseline_outcome_covered")), 0),
-        row("Real moves covered (recall)", *pair(s("product_recall"), s("baseline_recall")), 1),
+        row("Real outcome predicted", *pair(s("outcome_covered"), s("baseline_outcome_covered")), 0),
+        row("Real moves covered", *pair(s("product_recall"), s("baseline_recall")), 1),
         row("Cases with at least half the moves covered", *pair(half("product_recall"), half("baseline_recall")), 2),
         row("Hidden priority or target found", *pair(s("product_brief_hit"), s("baseline_brief_hit")), 3),
     ]

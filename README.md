@@ -20,8 +20,8 @@ _300-case run in progress. These are the first 100 (`eval/results/v1-100.md`)._
 
 | Metric | NegotiAItor | One-call baseline | Difference [95% CI] |
 |---|---|---|---|
-| Real outcome predicted (any simulation / the baseline's one guess) | 82% | 56% | +26 pts [+17, +36] |
-| Real moves covered (recall) | 72% | 56% | +15 pts [+10, +21] |
+| Real outcome predicted | 82% | 56% | +26 pts [+17, +36] |
+| Real moves covered | 72% | 56% | +15 pts [+10, +21] |
 | Cases with at least half the moves covered | 84% | 68% | +16 pts [+6, +26] |
 | Hidden priority or target found | 86% | 30% | +56 pts [+46, +66] |
 <!-- RESULTS:END -->
