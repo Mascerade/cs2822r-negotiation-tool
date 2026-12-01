@@ -33,23 +33,32 @@ def pct(x: float) -> str:
 
 
 def block(rows: list[dict]) -> list[str]:
-    def col(key: str) -> list[float]:
-        return [float(r["scores"][key]) for r in rows if r["scores"].get(key) is not None]
+    """One row per metric: NegotiAItor, the baseline, and their paired difference with a 95% interval."""
+    def pair(product, baseline) -> tuple[list[float], list[float]]:
+        ps, bs = [], []
+        for r in rows:
+            p, b = product(r), baseline(r)
+            if p is not None and b is not None:
+                ps.append(float(p))
+                bs.append(float(b))
+        return ps, bs
 
-    pr, br = col("product_recall"), col("baseline_recall")
-    diffs = [float(r["scores"]["product_recall"] - r["scores"]["baseline_recall"]) for r in rows
-             if r["scores"]["product_recall"] is not None and r["scores"]["baseline_recall"] is not None]
-    pb, bb = col("product_brief_hit"), col("baseline_brief_hit")
-    brief_diffs = [p - b for p, b in zip(pb, bb)]
-    lo, hi = ci(diffs)
-    blo, bhi = ci(brief_diffs, 1)
-    covered = [1.0 if x >= 0.5 else 0.0 for x in pr]
+    def row(label: str, ps: list[float], bs: list[float], seed: int) -> str:
+        diffs = [p - b for p, b in zip(ps, bs)]
+        lo, hi = ci(diffs, seed)
+        return f"| {label} | {pct(mean(ps))} | {pct(mean(bs))} | {100 * mean(diffs):+.0f} pts [{100 * lo:+.0f}, {100 * hi:+.0f}] |"
+
+    s = lambda key: lambda r: r["scores"].get(key)  # noqa: E731
+    half = lambda key: lambda r: None if r["scores"].get(key) is None else r["scores"][key] >= 0.5  # noqa: E731
+    base_deal = lambda r: (r["judged"]["read"].get("baseline_outcome") or {}).get("deal")  # noqa: E731
+    real_deal = mean([1.0 if r["outcome"] == "deal" else 0.0 for r in rows])
+    deal_p, deal_b = pair(s("sim_deal_rate"), base_deal)
     return [
-        f"| Real moves covered (recall) | {pct(mean(pr))} | {pct(mean(br))} | {100 * mean(diffs):+.0f} pts [{100 * lo:+.0f}, {100 * hi:+.0f}] |",
-        f"| Cases with at least half the moves covered | {pct(mean(covered))} | {pct(mean([1.0 if x >= 0.5 else 0.0 for x in br]))} | |",
-        f"| Real hidden priority or target found | {pct(mean(pb))} | {pct(mean(bb))} | {100 * mean(brief_diffs):+.0f} pts [{100 * blo:+.0f}, {100 * bhi:+.0f}] |",
-        f"| Real outcome predicted (any simulation / the baseline's one guess) | {pct(mean(col('outcome_covered')))} | {pct(mean(col('baseline_outcome_covered')))} | |",
-        f"| Simulations ending in a deal | {pct(mean(col('sim_deal_rate')))} | n/a | |",
+        row("Real outcome predicted (any simulation / the baseline's one guess)", *pair(s("outcome_covered"), s("baseline_outcome_covered")), 0),
+        row("Real moves covered (recall)", *pair(s("product_recall"), s("baseline_recall")), 1),
+        row("Cases with at least half the moves covered", *pair(half("product_recall"), half("baseline_recall")), 2),
+        row("Hidden priority or target found", *pair(s("product_brief_hit"), s("baseline_brief_hit")), 3),
+        f"| Predicted a deal (real negotiations: {pct(real_deal)}) | {pct(mean(deal_p))} | {pct(mean(deal_b))} | closer to real is better |",
     ]
 
 
@@ -58,9 +67,7 @@ def main(name: str) -> None:
     if not rows:
         sys.exit(f"No results in {RUNS / name}")
     cost = sum(sum(r["usd"].values()) for r in rows)
-    real_deal = mean([1.0 if r["outcome"] == "deal" else 0.0 for r in rows])
     print(f"# Eval {name}: {len(rows)} cases, ${cost:.2f} (${cost / len(rows):.2f} per case)\n")
-    print(f"Real negotiations that ended in a deal: {pct(real_deal)}\n")
     header = ["| Metric | NegotiAItor | One-call baseline | Difference [95% CI] |", "|---|---|---|---|"]
     print("\n".join(header + block(rows)))
     for source in sorted({r["source"] for r in rows}):

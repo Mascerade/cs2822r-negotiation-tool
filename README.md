@@ -16,14 +16,15 @@ We run NegotiAItor on **300 real human negotiations** from public research datas
 ### Results
 
 <!-- RESULTS:START -->
-_300-case run in progress. The 100-case run (`eval/results/v1-100.md`) is below._
+_300-case run in progress. These are the first 100 (`eval/results/v1-100.md`)._
 
 | Metric | NegotiAItor | One-call baseline | Difference [95% CI] |
 |---|---|---|---|
+| Real outcome predicted (any simulation / the baseline's one guess) | 82% | 56% | +26 pts [+17, +36] |
 | Real moves covered (recall) | 72% | 56% | +15 pts [+10, +21] |
-| Hidden priority or target found | 86% | 30% | +56 pts [+45, +66] |
-| Real outcome predicted | 82% | 56% | |
-| Simulations ending in a deal (real: 93%) | 83% | n/a | |
+| Cases with at least half the moves covered | 84% | 68% | +16 pts [+6, +26] |
+| Hidden priority or target found | 86% | 30% | +56 pts [+46, +66] |
+| Predicted a deal (real negotiations: 93%) | 83% | 98% | closer to real is better |
 <!-- RESULTS:END -->
 
 ### How it works
@@ -33,14 +34,15 @@ For each case:
 1. **Product.** NegotiAItor gets two documents, the shared scenario and the user's private brief, and runs its normal Explore step (counterpart personas plus 8 simulations on Haiku 5.5).
 2. **Baseline.** One Sonnet 5.5 call reads the same two documents and predicts the counterpart's moves, hidden priority and the outcome.
 3. **Judge.** Sonnet 5.5 lists 3 to 8 moves the counterpart really made and marks whether each prediction contains each move, quoting evidence. It also reads each persona's top item or target price and each simulation's ending.
-4. **Score.** Code, not the model, turns those labels into four numbers:
+4. **Score.** Code, not the model, turns those labels into the numbers:
 
 | Metric | Counts as a hit when |
 |---|---|
-| Real moves covered | A real move appears in any simulation (or in the baseline). Share of moves, per case. |
-| Hidden priority or target found | Any persona has their real top item, or a target price within 10% of the real one. |
 | Real outcome predicted | Any simulation ends like the real negotiation: both no deal, a price within 10%, or each item within 1 of the real split. The baseline gets its one guess. |
-| Simulations ending in a deal | Share of simulations that closed. Compare with how often real people closed. |
+| Real moves covered | A real move appears in any simulation (or in the baseline). Share of moves, per case. |
+| Cases with at least half the moves covered | Real moves covered is 50% or more for that case. |
+| Hidden priority or target found | Any persona has their real top item, or a target price within 10% of the real one. |
+| Predicted a deal | Share of simulations that closed (the baseline: whether its guess is a deal). Not better or worse than the baseline; closer to how often real people closed is better. |
 
 Differences come with a paired bootstrap 95% confidence interval. Full per-dataset tables are in `eval/results/`.
 
