@@ -16,14 +16,14 @@ We run NegotiAItor on **300 real human negotiations** from public research datas
 ### Results
 
 <!-- RESULTS:START -->
-_300-case run in progress. These are the first 100 (`eval/results/v1-100.md`)._
+_200 of 300 cases so far (`eval/results/v2-300.md`); the rest are running._
 
 | Metric | NegotiAItor | One-call baseline | Difference [95% CI] |
 |---|---|---|---|
-| Real outcome predicted | 82% | 56% | +26 pts [+17, +36] |
-| Real moves covered | 72% | 56% | +15 pts [+10, +21] |
-| Cases with at least half the moves covered | 84% | 68% | +16 pts [+6, +26] |
-| Hidden priority or target found | 86% | 30% | +56 pts [+46, +66] |
+| Real outcome predicted | 81% | 53% | +28 pts [+21, +35] |
+| Real moves covered | 70% | 57% | +13 pts [+9, +17] |
+| Cases with at least half the moves covered | 82% | 70% | +12 pts [+5, +19] |
+| Hidden priority or target found | 86% | 26% | +60 pts [+52, +66] |
 <!-- RESULTS:END -->
 
 ### How it works
