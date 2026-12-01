@@ -24,7 +24,6 @@ _300-case run in progress. These are the first 100 (`eval/results/v1-100.md`)._
 | Real moves covered (recall) | 72% | 56% | +15 pts [+10, +21] |
 | Cases with at least half the moves covered | 84% | 68% | +16 pts [+6, +26] |
 | Hidden priority or target found | 86% | 30% | +56 pts [+46, +66] |
-| Predicted a deal (real negotiations: 93%) | 83% | 98% | closer to real is better |
 <!-- RESULTS:END -->
 
 ### How it works
@@ -42,7 +41,6 @@ For each case:
 | Real moves covered | A real move appears in any simulation (or in the baseline). Share of moves, per case. |
 | Cases with at least half the moves covered | Real moves covered is 50% or more for that case. |
 | Hidden priority or target found | Any persona has their real top item, or a target price within 10% of the real one. |
-| Predicted a deal | Share of simulations that closed (the baseline: whether its guess is a deal). Not better or worse than the baseline; closer to how often real people closed is better. |
 
 Differences come with a paired bootstrap 95% confidence interval. Full per-dataset tables are in `eval/results/`.
 

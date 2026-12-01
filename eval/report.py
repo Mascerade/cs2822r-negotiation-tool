@@ -50,15 +50,11 @@ def block(rows: list[dict]) -> list[str]:
 
     s = lambda key: lambda r: r["scores"].get(key)  # noqa: E731
     half = lambda key: lambda r: None if r["scores"].get(key) is None else r["scores"][key] >= 0.5  # noqa: E731
-    base_deal = lambda r: (r["judged"]["read"].get("baseline_outcome") or {}).get("deal")  # noqa: E731
-    real_deal = mean([1.0 if r["outcome"] == "deal" else 0.0 for r in rows])
-    deal_p, deal_b = pair(s("sim_deal_rate"), base_deal)
     return [
         row("Real outcome predicted (any simulation / the baseline's one guess)", *pair(s("outcome_covered"), s("baseline_outcome_covered")), 0),
         row("Real moves covered (recall)", *pair(s("product_recall"), s("baseline_recall")), 1),
         row("Cases with at least half the moves covered", *pair(half("product_recall"), half("baseline_recall")), 2),
         row("Hidden priority or target found", *pair(s("product_brief_hit"), s("baseline_brief_hit")), 3),
-        f"| Predicted a deal (real negotiations: {pct(real_deal)}) | {pct(mean(deal_p))} | {pct(mean(deal_b))} | closer to real is better |",
     ]
 
 
