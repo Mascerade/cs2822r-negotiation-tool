@@ -46,7 +46,8 @@ def block(rows: list[dict]) -> list[str]:
     def row(label: str, ps: list[float], bs: list[float], seed: int) -> str:
         diffs = [p - b for p, b in zip(ps, bs)]
         lo, hi = ci(diffs, seed)
-        return f"| {label} | {pct(mean(ps))} | {pct(mean(bs))} | {100 * mean(diffs):+.0f} pts [{100 * lo:+.0f}, {100 * hi:+.0f}] |"
+        pts = lambda x: f"{round(100 * x):+d}"  # round() first, so -0.3 prints +0, not -0  # noqa: E731
+        return f"| {label} | {pct(mean(ps))} | {pct(mean(bs))} | {pts(mean(diffs))} pts [{pts(lo)}, {pts(hi)}] |"
 
     s = lambda key: lambda r: r["scores"].get(key)  # noqa: E731
     half = lambda key: lambda r: None if r["scores"].get(key) is None else r["scores"][key] >= 0.5  # noqa: E731
