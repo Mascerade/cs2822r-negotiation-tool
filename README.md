@@ -1,63 +1,143 @@
 # NegotiAItor
 
-Prepare for a real negotiation in three guided steps:
+Prepare for a real two-party negotiation:
 
-1. **Explore.** Drop in your materials. AI simulations try many strategies against several guesses about the other side.
-2. **Learn.** A short quiz on what matters.
-3. **Strategize.** Test a move on a map of the players and see what changes.
-4. **Go live.** Keep it open at the table: it transcribes, tracks who you are really facing, ticks off the lessons that come up, and writes the notes. Demo only for now; `docs/LIVE_SESSIONS.md` has the plan and the tech stack for the real thing (AssemblyAI streaming with speaker labels, Claude Haiku 5.5 labeling each line).
+1. **Explore.** Drop in your materials. Claude guesses who the other side might be, then simulates your strategies against each guess.
+2. **Learn.** A short adaptive quiz on what the simulations taught.
+3. **Strategize.** Test a move on a map of the players and see what shifts.
+4. **Go live** (demo). Keep it open at the table: it transcribes, tracks who you are really facing, and writes the notes. See `docs/LIVE_SESSIONS.md`.
 
-`docs/V2_GUIDE.md` explains how all of it works. `VISION.md` is the product definition.
+`VISION.md` defines the product. `docs/V2_GUIDE.md` explains how it works.
 
-## Running it
+## Does it predict real people?
 
-```bash
-# Backend (FastAPI). Python 3.12; the cs2822r conda env or any venv works.
-cd backend
-python -m venv .venv && .venv/bin/pip install -r requirements.txt   # first time only
-.venv/bin/uvicorn app.main:app --reload --port 8000 --timeout-graceful-shutdown 2
+We run NegotiAItor on **300 real human negotiations** from public research datasets. It sees only what one side knew beforehand. Then we check its simulations against what the other side actually said and how it ended.
 
-# Frontend (Vite + React + TypeScript + SASS modules), in another terminal
-cd frontend
-npm install        # first time only
-npm run dev        # http://localhost:5173 (proxies /api to :8000)
+### Results
+
+<!-- RESULTS:START -->
+_300-case run in progress. The 100-case run (`eval/results/v1-100.md`) is below._
+
+| Metric | NegotiAItor | One-call baseline | Difference [95% CI] |
+|---|---|---|---|
+| Real moves covered (recall) | 72% | 56% | +15 pts [+10, +21] |
+| Hidden priority or target found | 86% | 30% | +56 pts [+45, +66] |
+| Real outcome predicted | 82% | 56% | |
+| Simulations ending in a deal (real: 93%) | 83% | n/a | |
+<!-- RESULTS:END -->
+
+### How it works
+
+For each case:
+
+1. **Product.** NegotiAItor gets two documents, the shared scenario and the user's private brief, and runs its normal Explore step (counterpart personas plus 8 simulations on Haiku 5.5).
+2. **Baseline.** One Sonnet 5.5 call reads the same two documents and predicts the counterpart's moves, hidden priority and the outcome.
+3. **Judge.** Sonnet 5.5 lists 3 to 8 moves the counterpart really made and marks whether each prediction contains each move, quoting evidence. It also reads each persona's top item or target price and each simulation's ending.
+4. **Score.** Code, not the model, turns those labels into four numbers:
+
+| Metric | Counts as a hit when |
+|---|---|
+| Real moves covered | A real move appears in any simulation (or in the baseline). Share of moves, per case. |
+| Hidden priority or target found | Any persona has their real top item, or a target price within 10% of the real one. |
+| Real outcome predicted | Any simulation ends like the real negotiation: both no deal, a price within 10%, or each item within 1 of the real split. The baseline gets its one guess. |
+| Simulations ending in a deal | Share of simulations that closed. Compare with how often real people closed. |
+
+Differences come with a paired bootstrap 95% confidence interval. Full per-dataset tables are in `eval/results/`.
+
+### Data
+
+| Dataset | Negotiation | Cases in pool | In the 300 | License |
+|---|---|---|---|---|
+| [CaSiNo](https://github.com/kushalchawla/CaSiNo) (NAACL 2021) | Two campers split food, water, firewood | 1,030 | 120 | CC BY 4.0 |
+| [CraigslistBargain](https://stanfordnlp.github.io/cocoa/) (EMNLP 2018) | Buyer and seller haggle over a real listing | 4,533 | 120 | MIT (repo) |
+| [Deal or No Deal](https://github.com/facebookresearch/end-to-end-negotiator) (EMNLP 2017) | Two people split books, hats, balls | 545 | 60 | CC BY-NC 4.0 |
+
+All are dialogues between real people, recorded with both sides' private briefs and the outcome. We alternate which side the user plays. The case ids are fixed in `eval/splits/v2-300.json`.
+
+Each case has `documents` (all the product sees) and `truth` (only for scoring). One real case, trimmed:
+
+```json
+{
+  "id": "casino-0146",
+  "documents": [
+    {"filename": "Scenario.txt", "owner": "shared", "text": "You and another camper ... split three extra packages each of Food, Water and Firewood ..."},
+    {"filename": "Your brief.txt", "owner": "user", "text": "Your priorities (private):\n- Food: High, 5 points per package\n- Firewood: Medium, 4\n- Water: Low, 3 ..."}
+  ],
+  "truth": {
+    "counterpart_brief": "Their priorities (private):\n- Water: High ...\n- Firewood: Medium ...\n- Food: Low ...",
+    "counterpart_priorities": ["Water", "Firewood", "Food"],
+    "counterpart_said": [{"turn": 0, "text": "Ok, so I like water a lot.", "labels": ["self-need"]}],
+    "outcome": {"type": "deal", "terms": {"user_gets": {"Food": 1, "Firewood": 2, "Water": 1},
+                                         "counterpart_gets": {"Food": 2, "Firewood": 1, "Water": 2}}}
+  }
+}
 ```
 
-`--timeout-graceful-shutdown` matters with `--reload`: the case event stream stays open, and without a timeout uvicorn waits for it forever before reloading.
+Three scored examples, one per dataset:
 
-**Frontend-only demo:** `npm run mock` replays a real case in the browser with no backend and no cost. See `docs/MOCK_DEMO.md`.
+| Case | User knew | Hidden from user | What happened | Judged |
+|---|---|---|---|---|
+| `casino-0146` | Food matters most, then firewood | They want water most | "I like water a lot." "I like a little firewood." Deal: they get 2 food, 1 firewood, 2 water | Moves 4/5 vs baseline 2/5. Missed "one firewood and one water". Outcome: no simulation within 1 on every item |
+| `craigslist-C_efe36c78...` | Buyer of a $350 Aeron chair, target $175 | Seller's target is $350 | "I can bring it down to $275." "I really need it gone." Deal at $175 | Moves 5/6 vs 3/6. Outcome missed: 2 of 8 simulations closed, at $195 and $200 |
+| `dealornodeal-0201` | Values hats 2, balls 3, books 0 | They value hats 4, books 1, balls 0 | "I need the hats and the books." "That is the best deal." Deal: they get 2 hats, 1 book | Moves 3/3 vs 0/3. Priority found. Outcome predicted |
 
-**Backend demo mode:** start the backend with `NEGOTIAITOR_DEMO=1` for canned responses. It needs no API key, costs nothing, and runs every step end to end, so it's the way to try the UI.
+### Reproduce
 
-Cases are saved as JSON in `backend/data/cases/` and simulations in `backend/data/runs/` (both git-ignored). Override the location with `NEGOTIAITOR_DATA_DIR`.
+```bash
+python3 eval/build_dataset.py      # downloads the corpora to eval/raw/, writes eval/cases/ (both git-ignored)
+NEGOTIAITOR_PROVIDER=anthropic backend/.venv/bin/python eval/run_eval.py --name v2-300 --split v2-300.json --gate 0 --parallel 6
+python3 eval/report.py v2-300
+```
 
-## Providers and models
+The run calls the real API: about $0.18 per case, so about $55 for all 300. Re-running skips finished cases. `eval/README.md` has the case format and per-dataset fields.
 
-The key lives in `api-key.json` at the repo root as `{"claude-key": "..."}`. The file is git-ignored. Point `NEGOTIAITOR_KEY_FILE` elsewhere to use a different file.
-Without that file, the key is read from `ANTHROPIC_API_KEY`. When launching from inside Claude Code, unset `ANTHROPIC_BASE_URL` first; the SDK otherwise sends requests to Claude Code's proxy.
+### Limits
 
-| `NEGOTIAITOR_PROVIDER` | Key | Simulations | Analysis, synthesis, quiz, map |
+- **Many guesses versus one.** NegotiAItor gets credit if any of its personas or 8 simulations is right; the baseline makes one guess. That is how the product is meant to be used (prepare for the range), but it favors the product. In CaSiNo, for example, four personas can cover all three items.
+- **Simple negotiations.** Short briefs and 1 to 3 issues, unlike our multi-document humanitarian cases.
+- **Crowdworkers.** Real people, but playing a set scenario for small stakes.
+- **The judge is a model.** Its labels have not yet been audited by hand.
+- **Possible training-data exposure.** These datasets are public.
+
+## Run it
+
+```bash
+# Backend (FastAPI, Python 3.12)
+cd backend
+python -m venv .venv && .venv/bin/pip install -r requirements.txt   # first time
+.venv/bin/uvicorn app.main:app --reload --port 8000 --timeout-graceful-shutdown 2
+
+# Frontend (Vite + React + TypeScript), in another terminal
+cd frontend
+npm install        # first time
+npm run dev        # http://localhost:5173
+```
+
+No key needed to try it:
+
+- `npm run mock` (frontend only) replays a real case in the browser. See `docs/MOCK_DEMO.md`.
+- `NEGOTIAITOR_DEMO=1` on the backend returns canned responses for every step.
+
+Cases and simulations are saved under `backend/data/` (git-ignored). Override with `NEGOTIAITOR_DATA_DIR`.
+
+## Keys and models
+
+Put your key in `api-key.json` at the repo root as `{"claude-key": "..."}` (git-ignored), or set `ANTHROPIC_API_KEY`. Inside Claude Code, unset `ANTHROPIC_BASE_URL` first.
+
+| `NEGOTIAITOR_PROVIDER` | Key | Simulations | Analysis, quiz, map |
 |---|---|---|---|
-| `harvard` (default) | Harvard API Portal key for HUIT AI Services (Bedrock), sent as `x-api-key` | `us.anthropic.claude-haiku-4-5-20251001-v1:0` | `us.anthropic.claude-sonnet-4-6` |
-| `anthropic` | Anthropic Console key (`sk-ant-...`) | `claude-haiku-4-5` | `claude-sonnet-5-5` |
+| `harvard` (default) | Harvard API Portal key | `us.anthropic.claude-haiku-4-5-20251001-v1:0` | `us.anthropic.claude-sonnet-4-6` |
+| `anthropic` | Anthropic Console key | `claude-haiku-5-5` | `claude-sonnet-5-5` |
 
-Override the models with `NEGOTIAITOR_NEGOTIATOR_MODEL` / `NEGOTIAITOR_OBSERVER_MODEL`. The Harvard gateway has three limits:
-
-- It refuses Sonnet 5.5 (403).
-- Its Sonnet 5 rejects structured outputs, which every case-level call relies on. That's why Sonnet 4.6 is the default there.
-- It doesn't support top-level automatic caching or server-side fallbacks.
-
-`NEGOTIAITOR_SIM_CONCURRENCY` (default 4) caps how many simulations run at once.
-
-Check your remaining monthly budget with `curl -H "x-api-key: $KEY" https://apis.huit.harvard.edu/ais-bedrock-llm/apigee/quota`.
+Override with `NEGOTIAITOR_NEGOTIATOR_MODEL` and `NEGOTIAITOR_OBSERVER_MODEL`. The Harvard gateway refuses Sonnet 5.5 and structured outputs on Sonnet 5, hence Sonnet 4.6 there. `docs/MODEL_STUDY.md` explains the choice.
 
 ## Cost
 
-The app shows an estimate before you explore (adjustable under "Adjust") and a running total in the top bar. With the default settings (8 simulations, up to 6 rounds), exploring a 28-document packet costs about $0.55 on the Anthropic API (simulations run on Haiku 5.5 at about 2 cents each; Sonnet does the rest). A strategy test costs about $0.25. See `docs/MODEL_STUDY.md` for how the models were chosen. Prices are in `backend/app/config.py`; the estimate is in `backend/app/experiments.py`.
+On the Anthropic API, exploring a 28-document case (8 simulations) costs about $0.55 and a strategy test about $0.25. The app shows an estimate before you start and a running total. Prices live in `backend/app/config.py`.
 
 ## Tests
 
 ```bash
-cd backend && .venv/bin/python -m pytest      # scripted fake LLM, no API calls
+cd backend && .venv/bin/python -m pytest      # fake LLM, no API calls
 cd frontend && npm run build && npm run lint
 ```
