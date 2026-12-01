@@ -16,14 +16,14 @@ We run NegotiAItor on **300 real human negotiations** from public research datas
 ### Results
 
 <!-- RESULTS:START -->
-_200 of 300 cases so far (`eval/results/v2-300.md`); the rest are running._
+300 cases, $55. NegotiAItor beats the baseline on every metric overall. The one tie is real moves covered on Craigslist (63% vs 63%): one guess covers price haggling as well as 8 simulations do. Per-dataset tables: `eval/results/v2-300.md`.
 
 | Metric | NegotiAItor | One-call baseline | Difference [95% CI] |
 |---|---|---|---|
-| Real outcome predicted | 81% | 53% | +28 pts [+21, +35] |
-| Real moves covered | 70% | 57% | +13 pts [+9, +17] |
-| Cases with at least half the moves covered | 82% | 70% | +12 pts [+5, +19] |
-| Hidden priority or target found | 86% | 26% | +60 pts [+52, +66] |
+| Real outcome predicted | 77% | 48% | +30 pts [+24, +35] |
+| Real moves covered | 70% | 58% | +12 pts [+8, +15] |
+| Cases with at least half the moves covered | 82% | 69% | +13 pts [+8, +19] |
+| Hidden priority or target found | 86% | 26% | +60 pts [+54, +66] |
 <!-- RESULTS:END -->
 
 ### How it works
