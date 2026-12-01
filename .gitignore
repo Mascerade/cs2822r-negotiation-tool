@@ -10,3 +10,7 @@ backend/data/
 *.tsbuildinfo
 negotiation-docs/
 frontend/public/mock/
+
+# Eval data: rebuilt by eval/build_dataset.py, sources keep their own licences
+eval/raw/
+eval/cases/
