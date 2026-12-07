@@ -1,0 +1,492 @@
+{
+ "casino-0161": [
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": false
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": false,
+   "baseline": false
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": false
+  }
+ ],
+ "casino-0586": [
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": false,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": false
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": false
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  }
+ ],
+ "craigslist-C_2a14ae5b499545b59d1877824a7a1681": [
+  {
+   "real": true,
+   "product": false,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": false
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  }
+ ],
+ "craigslist-C_bd3a86197052483ba32d5456713ce51c": [
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": false,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  }
+ ],
+ "dealornodeal-0079": [
+  {
+   "real": true,
+   "product": true,
+   "baseline": false
+  }
+ ],
+ "casino-0177": [
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": false
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  }
+ ],
+ "casino-0605": [
+  {
+   "real": true,
+   "product": false,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": false
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": false,
+   "baseline": false
+  }
+ ],
+ "craigslist-C_32668e40bc3b41df991f9f5898f049be": [
+  {
+   "real": true,
+   "product": false,
+   "baseline": false
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": false,
+   "baseline": false
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  }
+ ],
+ "craigslist-C_e02a675af5b5426490e9359a4baa4163": [
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": false,
+   "baseline": false
+  },
+  {
+   "real": true,
+   "product": false,
+   "baseline": false
+  },
+  {
+   "real": true,
+   "product": false,
+   "baseline": false
+  },
+  {
+   "real": true,
+   "product": false,
+   "baseline": false
+  },
+  {
+   "real": true,
+   "product": false,
+   "baseline": false
+  }
+ ],
+ "dealornodeal-0293": [
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  }
+ ],
+ "casino-0224": [
+  {
+   "real": true,
+   "product": false,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": false
+  },
+  {
+   "real": true,
+   "product": false,
+   "baseline": false
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": false,
+   "baseline": true
+  }
+ ],
+ "casino-0986": [
+  {
+   "real": true,
+   "product": true,
+   "baseline": false
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": false
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": false,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": false,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": false,
+   "baseline": false
+  }
+ ],
+ "craigslist-C_69c2fba240f64f41910a93fd101aa54c": [
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": false
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": false,
+   "baseline": false
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  }
+ ],
+ "craigslist-C_eaea7dda659745abb1e67ae8664d16b3": [
+  {
+   "real": true,
+   "product": false,
+   "baseline": false
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  }
+ ],
+ "dealornodeal-0305": [
+  {
+   "real": true,
+   "product": true,
+   "baseline": false
+  },
+  {
+   "real": true,
+   "product": false,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  }
+ ],
+ "casino-0406": [
+  {
+   "real": true,
+   "product": false,
+   "baseline": false
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": false
+  },
+  {
+   "real": true,
+   "product": false,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": false
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  }
+ ],
+ "casino-1008": [
+  {
+   "real": true,
+   "product": true,
+   "baseline": false
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": false
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  }
+ ],
+ "craigslist-C_a56da14e664147b88d2b4301594ca32d": [
+  {
+   "real": true,
+   "product": false,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": false,
+   "baseline": false
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  }
+ ],
+ "craigslist-C_ec5662bbf5a0459abff27bdba8513cf4": [
+  {
+   "real": true,
+   "product": true,
+   "baseline": false
+  },
+  {
+   "real": true,
+   "product": false,
+   "baseline": false
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": false,
+   "baseline": false
+  },
+  {
+   "real": true,
+   "product": false,
+   "baseline": false
+  },
+  {
+   "real": true,
+   "product": false,
+   "baseline": false
+  }
+ ],
+ "dealornodeal-0355": [
+  {
+   "real": true,
+   "product": true,
+   "baseline": true
+  },
+  {
+   "real": true,
+   "product": true,
+   "baseline": false
+  }
+ ]
+}

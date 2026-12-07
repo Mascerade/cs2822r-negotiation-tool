@@ -23,7 +23,7 @@ Committed so every run scores the same cases:
 - `splits/v1.json`: 250 ids drawn with seed 2822. The first 100 in shuffled order were scored as `v1-100`.
 - `splits/v2-300.json`: those 100 plus 200 more (120 CaSiNo, 120 CraigslistBargain, 60 Deal or No Deal in all). Run it with `run_eval.py --split v2-300.json`. About $0.18 per case.
 
-Results tables are in `results/`.
+Results tables are in `results/`. `audit.py` checks the judge: it writes blind packets for 20 sampled cases, a second grader labels them into `audit/<run>.json`, and `audit.py score` reports agreement.
 
 ## Case format
 

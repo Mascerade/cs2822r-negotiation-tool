@@ -1,6 +1,7 @@
 """Run NegotiAItor and a one-call baseline on eval cases, then judge what each predicted against what happened.
 
     backend/.venv/bin/python eval/run_eval.py --name v1-100 --n 100 --gate 20
+    backend/.venv/bin/python eval/run_eval.py --name v1-100 --rescore   # after changing scores(): no API calls
 
 Real API: about $0.50 per case (the product run, one baseline call, two judge calls). Results land in
 eval/runs/<name>/<case_id>.json (git-ignored); eval/report.py turns them into numbers. Re-running skips cases
@@ -32,6 +33,7 @@ parser.add_argument("--gate", type=int, default=20, help="check coverage after t
 parser.add_argument("--parallel", type=int, default=5)
 parser.add_argument("--only", nargs="*", help="case ids to run (overrides --n)")
 parser.add_argument("--split", help="a split file in eval/splits/ that lists exact case ids (overrides --n)")
+parser.add_argument("--rescore", action="store_true", help="recompute scores of saved results from their judge labels (no API calls)")
 parser.add_argument("--backfill-baseline-outcome", action="store_true",
                     help="score the baseline's predicted outcome on results saved before that was judged (no re-runs)")
 ARGS = parser.parse_args()
@@ -340,12 +342,25 @@ async def backfill_baseline_outcome(llm) -> None:
         print(f"backfilled {r['id']}: {r['scores']['baseline_outcome_covered']}", flush=True)
 
 
+def rescore() -> None:
+    pool = {c["id"]: c for source in ("casino", "craigslist", "dealornodeal")
+            for c in map(json.loads, (EVAL / "cases" / f"{source}.jsonl").open())}
+    for path in sorted(OUT.glob("*.json")):
+        r = json.loads(path.read_text())
+        r["scores"] = scores(pool[r["id"]], r["judged"])
+        path.write_text(json.dumps(r, indent=1))
+    print(f"rescored {len(list(OUT.glob('*.json')))} results in {OUT}")
+
+
 def load_all_cases() -> list[dict]:
     split = json.loads((EVAL / "splits" / "v1.json").read_text())["cases"]
     return [json.loads(line) for source in split for line in (EVAL / "cases" / f"{source}.jsonl").open()]
 
 
 async def main() -> None:
+    if ARGS.rescore:
+        rescore()
+        return
     llm = default_llm()
     if ARGS.backfill_baseline_outcome:
         await backfill_baseline_outcome(llm)
