@@ -44,6 +44,8 @@ For each case:
 
 Differences come with a paired bootstrap 95% confidence interval. Full per-dataset tables are in `eval/results/`.
 
+**Checking the judge.** Claude Opus 5.5 re-labeled 20 random cases (90 moves) blind, without seeing the judge's labels. It agreed on 88% of NegotiAItor labels (Cohen's kappa 0.73) and 82% of baseline labels (0.63), found every extracted move really in the transcript, and put the gap at +12 pts where the judge had +8. Details: `eval/results/audit-v2-300.md`.
+
 ### Data
 
 | Dataset | Negotiation | Cases in pool | In the 300 | License |
@@ -87,6 +89,7 @@ Three scored examples, one per dataset:
 python3 eval/build_dataset.py      # downloads the corpora to eval/raw/, writes eval/cases/ (both git-ignored)
 NEGOTIAITOR_PROVIDER=anthropic backend/.venv/bin/python eval/run_eval.py --name v2-300 --split v2-300.json --gate 0 --parallel 6
 python3 eval/report.py v2-300
+python3 eval/audit.py score v2-300  # judge vs blind re-labels in eval/audit/
 ```
 
 The run calls the real API: about $0.18 per case, so about $55 for all 300. Re-running skips finished cases. `eval/README.md` has the case format and per-dataset fields.
@@ -96,7 +99,7 @@ The run calls the real API: about $0.18 per case, so about $55 for all 300. Re-r
 - **Many guesses versus one.** NegotiAItor gets credit if any of its personas or 8 simulations is right; the baseline makes one guess. That is how the product is meant to be used (prepare for the range), but it favors the product. In CaSiNo, for example, four personas can cover all three items.
 - **Simple negotiations.** Short briefs and 1 to 3 issues, unlike our multi-document humanitarian cases.
 - **Crowdworkers.** Real people, but playing a set scenario for small stakes.
-- **The judge is a model.** Its labels have not yet been audited by hand.
+- **The judge is a model.** A second, stronger model agrees with it (above), but no human has audited the labels.
 - **Possible training-data exposure.** These datasets are public.
 
 ## Run it
