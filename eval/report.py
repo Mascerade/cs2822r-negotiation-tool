@@ -49,18 +49,13 @@ def block(rows: list[dict]) -> list[str]:
         pts = lambda x: f"{round(100 * x):+d}"  # round() first, so -0.3 prints +0, not -0  # noqa: E731
         return f"| {label} | {pct(mean(ps))} | {pct(mean(bs))} | {pts(mean(diffs))} pts [{pts(lo)}, {pts(hi)}] |"
 
-    def brief_row(ps: list[float], bs: list[float]) -> str:
-        # Craigslist cases where the other side is the seller aren't scored here (their target is the listed price).
-        label = "Hidden priority or target found" + (f" ({len(ps)} cases)" if len(ps) != len(rows) else "")
-        return row(label, ps, bs, 3)
-
     s = lambda key: lambda r: r["scores"].get(key)  # noqa: E731
     half = lambda key: lambda r: None if r["scores"].get(key) is None else r["scores"][key] >= 0.5  # noqa: E731
     return [
         row("Real outcome predicted", *pair(s("outcome_covered"), s("baseline_outcome_covered")), 0),
         row("Real moves covered", *pair(s("product_recall"), s("baseline_recall")), 1),
         row("Cases with at least half the moves covered", *pair(half("product_recall"), half("baseline_recall")), 2),
-        brief_row(*pair(s("product_brief_hit"), s("baseline_brief_hit"))),
+        row("Hidden priority or target found", *pair(s("product_brief_hit"), s("baseline_brief_hit")), 3),
     ]
 
 

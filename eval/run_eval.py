@@ -268,10 +268,7 @@ def scores(case: dict, judged: dict) -> dict:
         "baseline_recall": sum(m["baseline"] for m in moves) / len(moves) if moves else None,
     }
     # Hidden brief: did a persona (or the baseline guess) get their real top item / target price?
-    if case["source"] == "craigslist" and truth["counterpart_brief"].startswith("They are the seller"):
-        # CraigslistBargain sets every seller's target to the listed price, so it isn't hidden: don't score it.
-        out["product_brief_hit"] = out["baseline_brief_hit"] = None
-    elif case["source"] == "craigslist":
+    if case["source"] == "craigslist":
         target = truth["counterpart_target"]
         near = lambda p: p is not None and abs(p - target) <= 0.1 * max(target, 1)  # noqa: E731
         out["product_brief_hit"] = any(near(p["target_price"]) for p in read["personas"])

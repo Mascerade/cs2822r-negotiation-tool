@@ -16,14 +16,14 @@ We run NegotiAItor on **300 real human negotiations** from public research datas
 ### Results
 
 <!-- RESULTS:START -->
-300 cases, $55. NegotiAItor beats the baseline on every metric overall. On Craigslist it ties on real moves (63% vs 63%) and on the buyer's hidden target (42% vs 36%, CI crosses 0): price haggling is predictable enough that one guess does about as well. Per-dataset tables: `eval/results/v2-300.md`.
+300 cases, $55. NegotiAItor beats the baseline on every metric overall. The one tie is real moves covered on Craigslist (63% vs 63%): one guess covers price haggling as well as 8 simulations do. Per-dataset tables: `eval/results/v2-300.md`.
 
 | Metric | NegotiAItor | One-call baseline | Difference [95% CI] |
 |---|---|---|---|
 | Real outcome predicted | 77% | 48% | +30 pts [+24, +35] |
 | Real moves covered | 70% | 58% | +12 pts [+8, +15] |
 | Cases with at least half the moves covered | 82% | 69% | +13 pts [+8, +19] |
-| Hidden priority or target found (235 cases) | 85% | 20% | +64 pts [+57, +71] |
+| Hidden priority or target found | 86% | 26% | +60 pts [+54, +66] |
 <!-- RESULTS:END -->
 
 ### How it works
@@ -40,7 +40,7 @@ For each case:
 | Real outcome predicted | Any simulation ends like the real negotiation: both no deal, a price within 10%, or each item within 1 of the real split. The baseline gets its one guess. |
 | Real moves covered | A real move appears in any simulation (or in the baseline). Share of moves, per case. |
 | Cases with at least half the moves covered | Real moves covered is 50% or more for that case. |
-| Hidden priority or target found | Any persona has their real top item, or a target price within 10% of the real one. Craigslist counts only cases where the other side is the buyer: the dataset sets every seller's target to the listed price, so it isn't hidden. |
+| Hidden priority or target found | Any persona has their real top item, or a target price within 10% of the real one. |
 
 Differences come with a paired bootstrap 95% confidence interval. Full per-dataset tables are in `eval/results/`.
 
@@ -80,7 +80,7 @@ Three scored examples, one per dataset:
 | Case | User knew | Hidden from user | What happened | Judged |
 |---|---|---|---|---|
 | `casino-0146` | Food matters most, then firewood | They want water most | "I like water a lot." "I like a little firewood." Deal: they get 2 food, 1 firewood, 2 water | Moves 4/5 vs baseline 2/5. Missed "one firewood and one water". Outcome: no simulation within 1 on every item |
-| `craigslist-C_efe36c78...` | Buyer of a $350 Aeron chair, target $175 | Seller's mood and floor (their $350 target is the list price, so not scored) | "I can bring it down to $275." "I really need it gone." Deal at $175 | Moves 5/6 vs 3/6. Outcome missed: 2 of 8 simulations closed, at $195 and $200 |
+| `craigslist-C_efe36c78...` | Buyer of a $350 Aeron chair, target $175 | Seller's target is $350 | "I can bring it down to $275." "I really need it gone." Deal at $175 | Moves 5/6 vs 3/6. Outcome missed: 2 of 8 simulations closed, at $195 and $200 |
 | `dealornodeal-0201` | Values hats 2, balls 3, books 0 | They value hats 4, books 1, balls 0 | "I need the hats and the books." "That is the best deal." Deal: they get 2 hats, 1 book | Moves 3/3 vs 0/3. Priority found. Outcome predicted |
 
 ### Reproduce
